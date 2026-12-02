@@ -268,7 +268,7 @@ body::after { bottom: 0; height: 96px; background: linear-gradient(rgba(184, 189
 .panel-sub { margin: 8px 0 0; font-size: 14px; color: var(--panel-muted); }
 .panel-sub:empty, .panel-text:empty { display: none; }
 /* the whole photo, uncropped, at its own aspect ratio */
-.panel-hero { position: relative; margin: 22px 0 0; background: #0b0f14; }
+.panel-hero { position: relative; margin: 22px 0 0; min-height: 112px; background: #0b0f14; }  /* a very flat picture leaves room for the button */
 .panel-hero[hidden] { display: none; }
 .panel-hero-img { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .panel-hero-img:disabled { cursor: default; }

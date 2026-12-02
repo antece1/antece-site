@@ -1,6 +1,6 @@
 <!doctype html>
 {% assign me = site.data.taiweian %}
-<html lang="{{ page.lang | default: 'en' }}">
+<html lang="{{ page.lang | default: 'en' }}"{% if me.login %} class="gate" data-login="{{ me.login }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,9 +10,12 @@
 <meta property="og:description" content="{{ page.description | default: me.bio | escape }}">
 <link rel="icon" href="/taiweian/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/taiweian/style.css">
+<link rel="stylesheet" href="/taiweian/gate.css">
+<script src="/taiweian/gate.js" onerror="document.documentElement.classList.add('gate-failed')"></script>
 </head>
 <body>
-{{ content }}
+{% if me.login %}<noscript><p class="gate-noscript">这个页面需要登录，请打开 JavaScript。 · This page asks for a password and needs JavaScript.</p></noscript>
+{% endif %}{{ content }}
 <footer class="foot">
   <span>© {{ site.time | date: "%Y" }} {{ me.name }}</span>
   <span>Personal page on <a href="/">antece.com</a></span>

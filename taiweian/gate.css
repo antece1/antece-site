@@ -1,0 +1,53 @@
+/* The login page of the personal pages (gate.js). */
+html.gate, html.gate body { height: 100%; margin: 0; overflow: hidden; }
+html.gate body { background: #cbcfd3; }
+html.gate body::before, html.gate body::after { content: none; }
+html.gate body > * { display: none !important; }
+/* gate.js did not load */
+html.gate.gate-failed body::before {
+  content: "没有加载完整，请刷新页面 · Could not load, please reload"; position: fixed; inset: 0; z-index: 1; height: auto;
+  display: grid; place-items: center; padding: 24px; background: none; text-align: center;
+  font: 16px/1.6 "Segoe UI", sans-serif; color: #1e252d;
+}
+/* without JavaScript nobody can log in: this says so */
+html.gate body > noscript { display: block !important; }
+.gate-noscript { margin: 0; padding: 40px 24px; font: 16px/1.6 "Segoe UI", sans-serif; color: #1e252d; }
+
+html.gate body > #gate {
+  display: grid !important; grid-template-columns: minmax(0, 1fr); place-items: center; position: fixed; inset: 0; padding: 20px; overflow: auto;
+  font-family: "Segoe UI", -apple-system, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; color: #1e252d;
+  background:
+    linear-gradient(112deg, transparent 58%, rgba(255, 255, 255, .28) 58.1% 78%, transparent 78.1%),
+    linear-gradient(64deg, rgba(90, 100, 112, .14) 30%, transparent 30.1%),
+    linear-gradient(165deg, #e1e4e7 0%, #cbcfd3 48%, #b5bac0 100%);
+  -webkit-font-smoothing: antialiased;
+}
+#gate * { box-sizing: border-box; }
+.gate-box { position: relative; width: min(440px, 100%); margin: 0; padding: 34px 36px 24px; background: rgba(255, 255, 255, .42); }
+.gate-box::before, .gate-box::after { content: ""; position: absolute; top: 0; bottom: 0; width: 14px; border: 3px solid #114f9b; pointer-events: none; }
+.gate-box::before { left: 0; border-right: 0; }
+.gate-box::after { right: 0; border-left: 0; }
+.gate-kicker { margin: 0; font-size: 11.5px; line-height: 1.4; letter-spacing: .18em; color: #4a535d; }
+.gate-box h1 { margin: 6px 0 20px; font-size: 42px; line-height: 1.1; font-weight: 300; color: #114f9b; }
+.gate-box h1 span { font-size: 24px; letter-spacing: .02em; }
+.gate-box label { display: block; margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
+.gate-row { display: flex; gap: 8px; }
+.gate-row input {
+  flex: 1; min-width: 0; margin: 0; padding: 11px 12px; border: 1px solid #6c7681; border-radius: 0;
+  background: #fff; color: #1e252d; font: inherit; font-size: 16px;
+}
+.gate-row input::placeholder { color: #66707b; }
+.gate-row input:focus { outline: 2px solid #1a6fd1; outline-offset: 1px; border-color: #1a6fd1; }
+.gate-row button {
+  flex: none; margin: 0; padding: 11px 18px; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600;
+  color: #fff; background: #1a6fd1;
+}
+.gate-row button:hover { background: #155db1; }
+.gate-row button:focus-visible { outline: 2px solid #114f9b; outline-offset: 2px; }
+.gate-row button:disabled { opacity: .65; cursor: progress; }
+.gate-msg { margin: 10px 0 0; min-height: 1.5em; font-size: 13.5px; line-height: 1.5; color: #3d4650; }
+.gate-box.is-wrong .gate-msg { color: #9d1c20; font-weight: 600; }
+.gate-box.is-wrong .gate-row { animation: gate-shake .35s ease; }
+@keyframes gate-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@media (max-width: 420px) { .gate-box { padding: 28px 24px 18px; } .gate-row { flex-wrap: wrap; } .gate-row button { flex: 1 0 100%; } }
+@media (prefers-reduced-motion: reduce) { .gate-box.is-wrong .gate-row { animation: none; } }

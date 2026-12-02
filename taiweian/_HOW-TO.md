@@ -43,6 +43,16 @@ To hide a post again, delete its file, or add `published: false` under the title
 Edit `_data/taiweian.yml` (at the top of the repo): `name`, `full_name`, `bio`, and the
 links shown at the top right of the homepage. Each link has only a `title` and a `url`.
 
+## The login password
+
+Every page under `www.antece.com/taiweian/` (the flowchart and the blog) asks for a password first.
+It is remembered until the browser tab is closed. To change it: open `taiweian/_locktool.html` on your
+computer, type the new password under **Login password**, press **Make**, and paste the line over the
+`login:` line in `_data/taiweian.yml`. To take the login away, delete that line.
+
+Keep in mind: it keeps casual visitors out, but it does not encrypt anything. The text is still in the
+page source, the pictures open by their own address, and this repository is public.
+
 ## Change the flowchart (the homepage)
 
 Visitors switch between two views at the top left: 大图 (one big map, the default) and 分章

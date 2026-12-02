@@ -8,6 +8,10 @@ full_name: "Michael An / Taiwei An"
 initials: "TA"
 bio: "Michael An / Taiwei An: research, coursework and projects, from battery materials at UC Irvine to physics labs at UC Berkeley."
 
+# The login password for everything under /taiweian/, as a salt and a hash made with
+# taiweian/_locktool.html. Delete the line to take the login away.
+login: "LScg7N2vEbrUQPb6z0qrDw==.QUSH4G+45dqOKGvwjhZUQCLniKk1qCoojs56tP2y524="
+
 # Links at the top right of the page, left to right.
 links:
   - title: "Resume"

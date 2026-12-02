@@ -85,7 +85,8 @@ layout: taiweian-flow
   <button type="button" class="lightbox-btn lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
 </div>
 
-<noscript>
+{% if me.login %}<noscript><p class="gate-noscript">这个页面需要登录，请打开 JavaScript。 · This page asks for a password and needs JavaScript.</p></noscript>
+{% else %}<noscript>
   <div class="noscript">
     <h1>{{ me.full_name }}</h1>
     <ul>
@@ -94,6 +95,6 @@ layout: taiweian-flow
     </ul>
   </div>
 </noscript>
-
+{% endif %}
 <script id="flow-data" type="application/json">{{ site.data.taiweian_flow | jsonify }}</script>
 <script src="/taiweian/flow.js" defer></script>

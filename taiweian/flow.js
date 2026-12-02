@@ -4,6 +4,7 @@
    The nodes come from _data/taiweian_flow.yml (inlined into the page as JSON). */
 (function () {
   'use strict';
+  if (document.documentElement.classList.contains('gate')) return;  // the login page is showing (gate.js)
 
   var data = JSON.parse(document.getElementById('flow-data').textContent);
   var allNodes = (data.nodes || []).filter(function (n) { return n && n.id; });

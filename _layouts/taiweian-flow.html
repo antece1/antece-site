@@ -1,6 +1,6 @@
 <!doctype html>
 {% assign me = site.data.taiweian %}
-<html lang="en">
+<html lang="en"{% if me.login %} class="gate" data-login="{{ me.login }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,9 +17,12 @@
 <link rel="icon" href="/taiweian/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/taiweian/flow.css">
 <link rel="stylesheet" href="/taiweian/intro.css">
+<link rel="stylesheet" href="/taiweian/gate.css">
+<script src="/taiweian/gate.js" onerror="document.documentElement.classList.add('gate-failed')"></script>
 <script>
   /* opening screen: only on the first visit in this browser tab, never with reduced motion */
   (function () {
+    if (document.documentElement.classList.contains('gate')) return;  // not before the login
     var seen = false;
     try { seen = sessionStorage.getItem('taiweian-intro') === '1'; sessionStorage.setItem('taiweian-intro', '1'); } catch (e) {}
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

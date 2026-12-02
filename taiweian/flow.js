@@ -832,6 +832,7 @@
 
   function openNode(n, instant) {
     var hadFocus = !panel.hidden && panel.contains(document.activeElement);
+    if (!currentNode || currentNode.id !== n.id) $('lockInput').value = '';
     currentNode = n;
     visited.add(n.id);
     save();
@@ -846,6 +847,7 @@
     // the password form, for a locked node
     var lockForm = $('panelLock');
     lockForm.hidden = !locked;
+    lockForm.querySelector('button').disabled = false;
     $('lockMsg').textContent = '';
     lockForm.classList.remove('is-wrong');
 
@@ -1238,6 +1240,7 @@
   // A lock node carries its title, text and links encrypted (AES-GCM; the key comes from the
   // password through PBKDF2). The right password decrypts them here in the browser, and the
   // key is kept until the browser tab is closed. Nothing readable is in the page without it.
+  // Nodes sealed with the same password open together.
   var LOCK = data.lock || {}, LOCK_STORE = 'taiweian-lock';
   var subtle = window.crypto && window.crypto.subtle;
   function fromB64(s) {
@@ -1263,54 +1266,78 @@
       return JSON.parse(new TextDecoder().decode(plain));
     });
   }
-  // Decrypt every lock node with this key. A wrong key rejects and changes nothing.
-  function unlockWith(key) {
-    return Promise.all(lockNodes.map(function (n) { return openSealed(key, n.sealed); })).then(function (payloads) {
-      lockNodes.forEach(function (n, i) { opened[n.id] = payloads[i] || {}; });
+  // Decrypt the lock nodes this key opens. It has to open the node the password was typed for
+  // (no id: any node); otherwise it rejects and changes nothing.
+  function unlockWith(key, id) {
+    return Promise.all(lockNodes.map(function (n) {
+      return openSealed(key, n.sealed).catch(function () { return null; });
+    })).then(function (payloads) {
+      if (!lockNodes.some(function (n, i) { return payloads[i] && (!id || n.id === id); })) throw new Error('wrong password');
+      var fresh = {};
+      lockNodes.forEach(function (n, i) {
+        if (!payloads[i] || opened[n.id]) return;
+        opened[n.id] = payloads[i];
+        fresh[n.id] = true;
+      });
       // charts laid out so far; layout() takes care of the others
       Object.keys(layouts).forEach(function (k) { layouts[k].nodes.forEach(unlock); });
       layout(current).nodes.forEach(function (n) {
-        var old = n.open && nodesLayer.querySelector('[data-id="' + n.id + '"]');
+        var old = fresh[n.id] && nodesLayer.querySelector('[data-id="' + n.id + '"]');
         if (old) old.parentNode.replaceChild(nodeEl(n), old);
       });
       refresh();
       if (currentNode && !panel.hidden && [currentNode].concat(kidsOf(currentNode), parentsOf(currentNode))
-        .some(function (n) { return n.kind === 'lock'; })) openNode(currentNode);
+        .some(function (n) { return fresh[n.id]; })) openNode(currentNode);
       return key;
     });
   }
-  function tryPassword(password) {
-    return deriveKey(password).then(unlockWith).then(function (key) {
+  // the keys kept for this browser tab, one for each password typed
+  function savedKeys() {
+    try { return (sessionStorage.getItem(LOCK_STORE) || '').split(' ').filter(Boolean); } catch (e) { return []; }
+  }
+  function saveKeys(list) {
+    try { sessionStorage.setItem(LOCK_STORE, list.join(' ')); } catch (e) { /* private mode: ask again next time */ }
+  }
+  function tryPassword(password, id) {
+    return deriveKey(password).then(function (key) { return unlockWith(key, id); }).then(function (key) {
       return subtle.exportKey('raw', key).then(function (raw) {
-        try { sessionStorage.setItem(LOCK_STORE, toB64(raw)); } catch (e) { /* private mode: ask again next time */ }
+        var k = toB64(raw), list = savedKeys();
+        if (list.indexOf(k) < 0) saveKeys(list.concat(k));
       });
     });
   }
   function restoreLock() {
     if (!subtle || !LOCK.salt || !lockNodes.length) return;
-    var saved = null;
-    try { saved = sessionStorage.getItem(LOCK_STORE); } catch (e) { /* no storage */ }
-    if (!saved) return;
-    subtle.importKey('raw', fromB64(saved), 'AES-GCM', false, ['decrypt']).then(unlockWith).catch(function () { try { sessionStorage.removeItem(LOCK_STORE); } catch (e) { /* ignore */ } });
+    savedKeys().forEach(function (k) {
+      Promise.resolve().then(function () { return subtle.importKey('raw', fromB64(k), 'AES-GCM', false, ['decrypt']); })
+        .then(function (key) { return unlockWith(key); })
+        .catch(function () { saveKeys(savedKeys().filter(function (x) { return x !== k; })); });
+    });
   }
   $('panelLock').addEventListener('submit', function (e) {
     e.preventDefault();
     var form = this, input = $('lockInput'), msg = $('lockMsg'), btn = form.querySelector('button');
     form.classList.remove('is-wrong');
     if (!subtle) { msg.textContent = '此浏览器无法解锁 · This browser cannot unlock it (needs HTTPS)'; return; }
+    if (!currentNode) return;  // the panel is closing
     if (!input.value) { input.focus(); return; }
+    // the answer belongs to this node, also if another one is open by the time it comes
+    var id = currentNode.id;
+    function here() { return currentNode && currentNode.id === id; }
     msg.textContent = '解锁中… · Unlocking…';
     btn.disabled = true;
-    tryPassword(input.value).then(function () {
+    tryPassword(input.value, id).then(function () {
+      if (!here()) return;
       input.value = '';
       msg.textContent = '';
-      if (currentNode && currentNode.kind === 'lock' && !panel.hidden) $('panelClose').focus({ preventScroll: true });
+      $('panelClose').focus({ preventScroll: true });
     }).catch(function () {
+      if (!here()) return;
       msg.textContent = '密码不对 · Wrong password';
       void form.offsetWidth;
       form.classList.add('is-wrong');
       input.select();
-    }).then(function () { btn.disabled = false; });
+    }).then(function () { if (here()) btn.disabled = false; });
   });
 
   // ---------- Start ----------

@@ -47,7 +47,8 @@
 
 title: "Michael An / Taiwei An"
 
-# Password lock for the lock nodes. All of them use one password.
+# Password lock for the lock nodes. Nodes sealed with the same password open together (see
+# taiweian/_HOW-TO.md).
 lock:
   salt: "TfVxyMW5Q90Qw44b9Br62A=="
   iterations: 600000
@@ -818,7 +819,7 @@ nodes:
     from: "automation"
     when: "2026-11"
     # title, text and links are encrypted
-    sealed: "Yb3AFvsHIDdltVkZ1BcgBfpHQon0jdbuNEpxxKyakSJ5SifGKFugbIyam5eTClrpJxG2ZJKXBn9QDINF3nmVMGRAj3M0hLRVxxWat/BFI2HjyUHWlp3eotVoc/ZaPp/5b6fi6fbq4FD5h+mpG6e/8ad4ztQVzV3BlLLLudFz80G3Bgg+gVJsyplEUnkmyxU9pStAR8JwkpIkDxn4G5Fok237y5XxBJF2DPH7gHPbwRnmaa44oskyZAifXv52qSkytgoFR1nuL5Eltw9Ey7wdribI+3T2LyDbsiEdN3ZnIPzzL4ZlScgy/WbH+Odg9xtnrBzEkefc3Olj1IFPePKgd0hxiA1qvfkLRPvHnOVCx1IcLUvoAOPk3FWgXtvhcHlDGfeAe9qX6GMtrpPirQY3Ucrm8tzGyzdlFt4Ul2ZOXnx+k9A/BbrWd9XxuUvDiMO+4WvwDKxXmtH+csJ7XNxHh7HUkDk7pMgUI71aKRU5DQJA8ikB7hz5P2WNQDLX8jMicw+Q68XinlIpbZzFS9gnYjrS9g0EPoezya1EyQ=="
+    sealed: "VxjOO7o6rJXtO7r+HsA9L3+G/RgKzOULS/Yyfj3rmQ6jmU3f7H6xjfZilEtTy4OB7kn2Y4CL0JIV6q3BrAARW7m6FBT9Pr2Kn0FRSiTLBMLRfZS/m7DA1FeV8ao55XX/tMrSUtcq88HktxEgj82mRASEuv8+KCIh/JANJj7/CgPwJRkxdGcQ0rNJI5HKv7UiiTCcYRbGAFOdN3HTuLB+E+kStk8z55b5JYx//ZohuP0rvRqYRxva2QXmOjxkhcvzHZJVgCqn8IEiLyedEXTD8vFHLHZLDUE6JpF1p5V1FzmC/zbKJ6SlqWVwibqULf6sWmtVg7+8w9Wi/SR16dKpSOYhQmnhW0MTIJqqS0S5z6jjnNZEtInpfPdRAB+vI2mRt5kfVxpgMxuSihIkVAPXOC9o9UgTiGn4EgtsNcJmkybg+2mKDddfYVzF0sIwjwvJEdHMLEGgEa6Q/ZiXCu2I7df5SEbHjmvnMlaK2kDwZVClZS6eT65lfeezp5SQC2d9Gn/vIQ2hlzU7iajQIz2SY1WIYk4xiQ1urMKmbQ=="
   - id: "guides"
     kind: "step"
     from: "projects"

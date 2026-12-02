@@ -79,13 +79,15 @@ and `only: "timeline"` keeps a node out of the branches and the chapters. Time i
 ### Password-locked nodes
 
 A node with `kind: "lock"` shows a red padlock and `[...]`. Its title, text and links are
-encrypted, so they cannot be read from the page source without the password. One password
-opens all of them; it is remembered until the browser tab is closed.
+encrypted, so they cannot be read from the page source without the password. Nodes sealed with
+the same password open together: the three lab manuals share one, and the node `jobs` has its own.
+A password is remembered until the browser tab is closed.
 
 To change what a lock node opens, or the password: open `taiweian/_locktool.html` on your
 computer (it is never published), type the password and the `salt` from the top of
 `_data/taiweian_flow.yml`, edit the JSON, press **Seal**, and paste the result into the
-node's `sealed:` line. If you change the password or the salt, seal every lock node again.
+node's `sealed:` line. If you change the salt, seal every lock node again; if you change a
+password, seal again the nodes that use it.
 
 Keep in mind: anyone who knows the password can read the locked text, and people can share
 it. The lock keeps things out of casual view and out of search engines; it is not a vault.

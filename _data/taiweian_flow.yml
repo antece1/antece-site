@@ -517,7 +517,7 @@ nodes:
     kind: "lock"
     from: "op"
     # the lab manual (a link to the lab's own public copy); title, text and link are encrypted
-    sealed: "GowwHo1hoeVEiJcwA5mJrmBi77RyYVOdSzWZb3fjrWArPI2PLWAo//4VV29a9zTQ38iSk8dTIFxK1w3fhIt0EK/KUf86Yrjs+kxpxtA1HQu3M2DUFQlZid+boog5K7bGlssubUgpJ2p7mXHheDpIEZ+8MGcc6Lqx+fQfgPhJXDBb0JJTDE8Taas2ANqZXhGm+xfnSROaeTfdaP0DwRABh9jE/VPJ7P8A7tBuuJlREYMc++H8P/a6+Tt4GlkvyLh5RXXxlW5i226ZdwyrxaeXkd6TqT5tbh0STxAOoukROH6gdeATrtkznxcMA4b/vjnopSFLhn6mLlL89Yxc0jaoM1MxOuoYgveUeIxH0DtaM4Rq6mRWvLOCLcECD+rsbYpiTtk1M9pGN3KZwT3y0QdNsdq+TRdtsuGIjnWwAvO3cjm9lIngAq2jWb2g2iixnll6OTfcYwMWY3QmKHsfG/DAMf90n9w4koJENNra6EM02wg4TzjH948886Xm9SRAp2IsCGm3LEIyiMTtjHnJis7JVEsuwNLQ/P0/"
+    sealed: "+7U/ZPU3QbRPTUzP5MVP9ZgUFnY+St6tUX4EQMST/7v53ararq4EvMJsDqabznEGsF2dxaYSBV6ZboZnwQpJDejNkqr95nNCzn/2BQrbuBlj0We03nDOX+K+foiudvHPXSuY9FEBsBbBe3uOBUaHYZS/dBJe/vQ/BtscbhTOskz9keWcDo23h9SwVBQ1D24ZFKV+H1YcIlSbOSamtE6lwu8eqXjNx/7I+Q8f2V3qOSb2AAdIUYrQabdhl1UkRjB092rfCpRa7EFuezy4L0gn3dPZ324bezP7kNmhmrEwNfztxsB4XtSDP3q4gbCyZEHfqAfWJ5Jii8TVV/MZ3ebf61j85fbvTi1jOWHm5jN6ZAXF6N759OC/SKOmRAzo6ix/ToInqLIYrFpzQ8XaSQ5bQeUrUUilZx8qhm53Ogt9fVkhXXWS8Lsy2rHSNqKEZdydZh71pGCcBQ7BJTU2ozjgX4J+YTvbgYsjKq+lNbCg2exZNV1fvjs/dIeVymVGLAvFYnd28Vfx32auQS6J3PmfvDfQQOddJBPTlRox5mwuJbrAG0a7F0bnvRtROWNYxdOJ9MrTQuAUKDjEb2bmtw0Hm5Cgn6W1pCZDEDvINYr3CqXwLdaJEqgk3f5tI70qV/z6VgGJVByiyAB6WFH8Wopcq8HBKS5MJjm5qXP5+45CUL8guFJouVZ6KlBYPN7nS6/nDbIWKY4JvDRtFZ0nJRQL"
   - id: "mot"
     kind: "scene"
     from: "adv"

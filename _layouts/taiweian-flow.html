@@ -1,0 +1,23 @@
+<!doctype html>
+{% assign me = site.data.taiweian %}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ me.full_name | escape }} · Portfolio</title>
+<meta name="description" content="{{ me.bio | escape }}">
+<meta property="og:title" content="{{ me.full_name | escape }} · Portfolio">
+<meta property="og:description" content="{{ me.bio | escape }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.antece.com/taiweian/">
+<meta property="og:image" content="https://www.antece.com/taiweian/img/pf/cover-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/taiweian/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/taiweian/flow.css">
+</head>
+<body>
+{{ content }}
+</body>
+</html>

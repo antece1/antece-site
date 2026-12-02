@@ -40,9 +40,25 @@ To hide a post again, delete its file (or move it out of `_posts`).
 
 ## Change your name, bio or links
 
-Edit `_data/taiweian.yml` (at the top of the repo). Each link has a title, a short note,
-an address and an icon. Your photo: upload it to `taiweian/` and write its file name
-after `avatar:`.
+Edit `_data/taiweian.yml` (at the top of the repo): `name`, `full_name`, `bio`, and the
+links shown at the top right of the homepage. Each link has only a `title` and a `url`.
+
+## Change the homepage chapters (the flowchart)
+
+Everything on the chart is in `_data/taiweian_flow.yml`. The comment at the top of that
+file lists every field a node can have. To add a node, copy one that looks like what you
+want, give it a new `id`, and set `from` to the id of the node it should come after.
+
+Pictures for the chart go in `taiweian/img/pf/`:
+
+- `name.webp`: a full-size photo, used in a node's `photos:` list (the detail panel).
+- `name-t.webp`: a 480 x 240 thumbnail, used by a node's `thumb:` (start, scene and end nodes).
+
+Write the names in the yml without the `.webp` / `-t.webp` ending. File names are
+case-sensitive on the live site, so keep them lowercase.
+
+The picture shown when the link is shared (LinkedIn, messages) is
+`taiweian/img/pf/cover-og.jpg` (1200 x 630).
 
 ## Do not touch (the company page)
 

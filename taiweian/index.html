@@ -1,39 +1,76 @@
 ---
-layout: taiweian
+layout: taiweian-flow
 ---
 {% assign me = site.data.taiweian %}
-<main class="page home">
-  <header class="profile">
-    {% if me.avatar and me.avatar != "" %}
-    <img class="avatar" src="/taiweian/{{ me.avatar }}" alt="{{ me.name }}">
-    {% else %}
-    <div class="avatar" aria-hidden="true">{{ me.initials }}</div>
-    {% endif %}
-    <h1>{{ me.name }}</h1>
-    <p class="tagline">{{ me.tagline }}</p>
-    <p class="bio">{{ me.bio }}</p>
-  </header>
+<main class="flow-viewport" id="viewport" aria-label="Chapter flowchart">
+  <div class="flow-sizer" id="sizer">
+    <div class="flow-canvas" id="canvas">
+      <svg class="flow-shapes" id="shapes" aria-hidden="true"></svg>
+      <div class="flow-groups" id="groups" aria-hidden="true"></div>
+      <svg class="flow-edges" id="edges" aria-hidden="true"></svg>
+      <div class="flow-nodes" id="nodes"></div>
+    </div>
+  </div>
+</main>
 
-  <nav class="links" aria-label="Links">
-    {% for link in me.links %}
-    <a class="link" href="{{ link.url }}">
-      <span class="ico" data-icon="{{ link.icon | default: 'link' }}"></span>
-      <span class="txt"><b>{{ link.title }}</b>{% if link.note %}<small>{{ link.note }}</small>{% endif %}</span>
-      <span class="go" aria-hidden="true">→</span>
-    </a>
-    {% endfor %}
+<header class="hud-title">
+  <p class="hud-progress"><b id="pct">0%</b> 已探索 · explored</p>
+  <h1 id="chapterTitle">Prologue</h1>
+  <p class="hud-chapter" id="chapterNo">CHAPTER 00 · 序章</p>
+</header>
+
+<header class="hud-me">
+  <a class="hud-name" href="/taiweian/">{{ me.full_name }}</a>
+  <nav class="hud-links" aria-label="Links">
+    {% for l in me.links %}<a href="{{ l.url }}"{% if l.url contains 'http' %} target="_blank" rel="noopener"{% endif %}>{{ l.title }}{% if l.url contains 'http' %} ↗{% endif %}</a>{% endfor %}
   </nav>
+</header>
 
-  {% assign posts = site.posts | where_exp: "p", "p.path contains 'taiweian/'" %}
-  {% if posts.size > 0 %}
-  <section class="latest">
-    <h2>Latest writing</h2>
+<nav class="hud-chapters" id="chapters" aria-label="Chapters"></nav>
+
+<div class="hud-tools">
+  <span class="hud-hint">拖动浏览 · drag to explore · 点击节点 · click a node</span>
+  <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+  <button type="button" id="zoomFit" aria-label="Fit to screen">⤢</button>
+  <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+  <button type="button" id="reset" aria-label="Reset progress" title="Reset progress · 重置进度">↺</button>
+</div>
+
+<aside class="panel" id="panel" aria-labelledby="panelTitle" hidden>
+  <button type="button" class="panel-close" id="panelClose" aria-label="Close">✕</button>
+  <div class="panel-scroll">
+    <p class="panel-kicker" id="panelKicker"></p>
+    <h2 class="panel-title" id="panelTitle"></h2>
+    <p class="panel-sub" id="panelSub"></p>
+    <button type="button" class="panel-hero" id="panelHero"><img alt=""></button>
+    <p class="panel-text" id="panelText"></p>
+    <ul class="panel-points" id="panelPoints"></ul>
+    <div class="panel-photos" id="panelPhotos"></div>
+    <div class="panel-links" id="panelLinks"></div>
+    <div class="panel-nav" id="panelNav"></div>
+  </div>
+</aside>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Photo" hidden>
+  <img id="lightboxImg" alt="">
+  <p class="lightbox-cap" id="lightboxCap"></p>
+  <button type="button" class="lightbox-btn lightbox-prev" id="lightboxPrev" aria-label="Previous photo">‹</button>
+  <button type="button" class="lightbox-btn lightbox-next" id="lightboxNext" aria-label="Next photo">›</button>
+  <button type="button" class="lightbox-btn lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+</div>
+
+<noscript>
+  <div class="noscript">
+    <h1>{{ me.full_name }}</h1>
+    {% for ch in site.data.taiweian_flow.chapters %}
+    <h2>{{ ch.title }} · {{ ch.zh }}</h2>
     <ul>
-      {% for post in posts limit:3 %}
-      <li><a href="{{ post.url }}"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%b %-d, %Y" }}</time><span>{{ post.title }}</span></a></li>
+      {% for n in ch.nodes %}<li>{% if n.url %}<a href="{{ n.url }}">{{ n.title }}</a>{% else %}<b>{{ n.title }}</b>{% endif %}{% if n.text %}: {{ n.text }}{% endif %}</li>
       {% endfor %}
     </ul>
-    <a class="all" href="/taiweian/blog/">All posts →</a>
-  </section>
-  {% endif %}
-</main>
+    {% endfor %}
+  </div>
+</noscript>
+
+<script id="flow-data" type="application/json">{{ site.data.taiweian_flow | jsonify }}</script>
+<script src="/taiweian/flow.js" defer></script>

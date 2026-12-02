@@ -268,6 +268,7 @@
       titleOf(n) + (n.sub ? ', ' + n.sub : '') + (isLink && isExternal(n.url) ? ' (opens in a new tab)' : ''));
     if (n.kind === 'lock') e.classList.toggle('is-locked', locked);
 
+    if (n.tag) e.classList.add('has-tag');
     if (n.S.chev) e.style.padding = n.S.chev + 'px 0';
     if (n.S.thumb) {
       var t = el('span', 'node-thumb');
@@ -390,16 +391,18 @@
   var offX = 0, offY = 0;
   var MIN_ZOOM = 0.2;  // smaller only when "fit" needs it
   function applyZoom(z) {
-    var L = layout(current), vw = viewport.clientWidth, vh = viewport.clientHeight;
+    var L = layout(current), vw = viewport.clientWidth, vh = viewport.clientHeight, b = band();
     zoom = z;
     offX = Math.max(0, (vw - L.W * z) / 2);
-    // the map starts just under the title in the top-left corner
-    if (current === map) offY = Math.max(0, band().top - (L.top - 2 * TAG_H) * z);
-    else offY = Math.max(0, (vh - L.H * z) / 2);
+    // the map starts just under the title in the top-left corner; a chapter sits between the title and the tabs
+    if (current === map) offY = Math.max(0, b.top - (L.top - 2 * TAG_H) * z);
+    else offY = Math.max(0, (b.top + b.bottom - (L.top + L.bottom) * z) / 2);
+    // a chapter that fits has nothing to scroll
+    if (current !== map && L.H * z < vh + 1 && (L.bottom - L.top) * z < b.bottom - b.top + 1) offY = Math.max(0, Math.min(offY, vh - L.H * z));
     canvas.style.transform = 'translate(' + offX + 'px,' + offY + 'px) scale(' + z + ')';
     canvas.style.setProperty('--z', z);
     sizer.style.width = (Math.max(L.W * z, vw) + panelW()) + 'px';
-    sizer.style.height = Math.max(L.H * z + (current === map ? offY : 0), vh) + 'px';
+    sizer.style.height = Math.max(offY + L.H * z, current === map ? 0 : offY + L.bottom * z + vh - b.bottom, vh) + 'px';
   }
   function setZoom(z, cx, cy) {
     stopFlight();
@@ -412,7 +415,7 @@
   }
   function fitZoom() {
     var L = layout(current), b = band();
-    if (current !== map) return Math.min(viewport.clientWidth / L.W, viewport.clientHeight / L.H);
+    if (current !== map) return Math.min(viewport.clientWidth / L.W, viewport.clientHeight / L.H, (b.bottom - b.top) / (L.bottom - L.top));
     return Math.min(viewport.clientWidth / L.W, (b.bottom - b.top) / (L.bottom - L.top + 2 * TAG_H));
   }
   function narrow() { return viewport.clientWidth < 760; }
@@ -597,7 +600,7 @@
     hero.hidden = !(photos.length || n.thumb);
     heroImg.alt = titleOf(n);
     if (photos.length) showPhoto(heroImg, photos[0]);
-    else if (n.thumb) { heroImg.dataset.want = ''; heroImg.src = IMG + n.thumb + '-t.webp'; }
+    else if (n.thumb) setPhoto(heroImg, n.thumb + '-t', IMG + n.thumb + '-t.webp');
     else { heroImg.dataset.want = ''; heroImg.removeAttribute('src'); }
     $('panelHeroBtn').disabled = !photos.length;
     $('panelZoom').hidden = !photos.length;
@@ -696,10 +699,14 @@
 
   // ---------- Photos ----------
   // Show the light .webp at once, then swap in the original .jpg when it has loaded.
-  function showPhoto(img, name, onFull) {
-    img.dataset.want = name;
+  function setPhoto(img, key, src) {
+    if (img.dataset.want !== key) img.removeAttribute('src');  // not the last photo while this one loads
+    img.dataset.want = key;
     img.classList.remove('is-full');
-    img.src = IMG + name + '.webp';
+    img.src = src;
+  }
+  function showPhoto(img, name, onFull) {
+    setPhoto(img, name, IMG + name + '.webp');
     var full = new Image();
     full.onload = function () {
       if (img.dataset.want !== name) return;  // another photo was asked for meanwhile
@@ -713,9 +720,14 @@
   // ---------- Lightbox: fit to screen, or the original's actual pixels ----------
   var box = { list: [], i: 0, title: '', actual: false };
   var stage = $('lightboxStage'), boxImg = $('lightboxImg');
+  // the page behind the lightbox: out of reach of the Tab key while it is open
+  function behind(off) {
+    [].forEach.call(document.body.children, function (c) { if (c.id !== 'lightbox') c.inert = off; });
+  }
   function openLightbox(list, i, title) {
     box = { list: list, i: i, title: title, actual: false, opener: document.activeElement };
     $('lightbox').hidden = false;
+    behind(true);
     showLightbox();
     $('lightboxClose').focus({ preventScroll: true });
   }
@@ -742,10 +754,17 @@
     var nw = boxImg.naturalWidth, nh = boxImg.naturalHeight;
     var isFull = boxImg.classList.contains('is-full');
     var btn = $('lightboxActual');
-    if (!nw) { btn.hidden = true; return; }
+    if (!nw) {  // still loading: flow.css keeps it inside the screen
+      if (document.activeElement === btn) $('lightboxClose').focus({ preventScroll: true });
+      btn.hidden = true;
+      stage.classList.remove('is-actual');
+      return;
+    }
     var fit = fitSize(nw, nh);
     // 1:1 is only worth offering when the original is bigger than the fitted view
-    btn.hidden = !isFull || fit.s >= 1;
+    var hide = !isFull || fit.s >= 1;
+    if (hide && document.activeElement === btn) $('lightboxClose').focus({ preventScroll: true });
+    btn.hidden = hide;
     if (btn.hidden) box.actual = false;
     btn.textContent = box.actual ? '适应屏幕 · Fit to screen' : '1:1 原始像素 · Actual size';
     stage.classList.toggle('is-actual', box.actual);
@@ -769,6 +788,7 @@
   function stepLightbox(d) { box.i = (box.i + d + box.list.length) % box.list.length; showLightbox(); }
   function closeLightbox() {
     $('lightbox').hidden = true;
+    behind(false);
     if (box.opener && document.contains(box.opener)) box.opener.focus({ preventScroll: true });
   }
 
@@ -798,6 +818,7 @@
   nodesLayer.addEventListener('click', function (e) {
     var t = e.target.closest('.node');
     if (!t) return;
+    if (e.detail > 1) { e.preventDefault(); return; }  // second click of a double-click
     var n = layout(current).byId[t.dataset.id];
     if (!n) return;
     if (n.kind === 'link') { visit(n); return; }  // the link opens normally
@@ -807,15 +828,22 @@
 
   // drag to pan (mouse); touch screens scroll natively
   var drag = null, suppressClick = false;
+  // a press on another node holds the glide still, so that its click lands; the second press of a double-click does not
+  viewport.addEventListener('mousedown', function (e) { if (e.detail < 2 && e.target.closest('.node')) stopFlight(); });
+  viewport.addEventListener('pointercancel', stopFlight);  // a finger starts to scroll
   viewport.addEventListener('pointerdown', function (e) {
-    stopFlight();
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     drag = { x: e.clientX, y: e.clientY, sl: viewport.scrollLeft, st: viewport.scrollTop, moved: false };
   });
   window.addEventListener('pointermove', function (e) {
     if (!drag) return;
     var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 6) { drag.moved = true; viewport.classList.add('is-dragging'); }
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 6) {
+      stopFlight();  // drag from where the glide is now
+      drag = { x: e.clientX, y: e.clientY, sl: viewport.scrollLeft, st: viewport.scrollTop, moved: true };
+      dx = dy = 0;
+      viewport.classList.add('is-dragging');
+    }
     if (drag.moved) { viewport.scrollLeft = drag.sl - dx; viewport.scrollTop = drag.st - dy; }
   });
   window.addEventListener('pointerup', function () {
@@ -845,7 +873,7 @@
 
   $('zoomIn').addEventListener('click', function () { setZoom(zoom * 1.2); });
   $('zoomOut').addEventListener('click', function () { setZoom(zoom / 1.2); });
-  $('zoomFit').addEventListener('click', function () { stopFlight(); applyZoom(fitZoom()); viewport.scrollTo({ left: 0, top: 0 }); });
+  $('zoomFit').addEventListener('click', function () { stopFlight(); applyZoom(Math.min(1.4, fitZoom())); viewport.scrollTo({ left: 0, top: 0 }); });
   viewBtns.forEach(function (b) {
     b.addEventListener('click', function () { setView(b.dataset.view); b.focus({ preventScroll: true }); });
   });
@@ -854,6 +882,7 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       if (atHome()) showHome(); else setZoom(zoom);
+      if (!panel.hidden && currentNode) scrollToNode(currentNode, false);
       if (!$('lightbox').hidden) sizeLightbox();
     }, 120);
   });
@@ -890,7 +919,7 @@
     setTimeout(function () { boxDragged = false; }, 0);
   });
   stage.addEventListener('click', function (e) {
-    if (boxDragged) return;
+    if (boxDragged || e.detail > 1) return;  // not the second click of a double-click
     if (e.target === boxImg) toggleActual({ x: e.clientX, y: e.clientY });
     else if (!box.actual) closeLightbox();  // a click on the dark background
   });
@@ -899,8 +928,15 @@
   document.addEventListener('keydown', function (e) {
     if (!$('lightbox').hidden) {
       if (e.key === 'Escape') closeLightbox();
-      else if (e.key === 'ArrowLeft') stepLightbox(-1);
-      else if (e.key === 'ArrowRight') stepLightbox(1);
+      else if (box.list.length > 1 && e.key === 'ArrowLeft') stepLightbox(-1);
+      else if (box.list.length > 1 && e.key === 'ArrowRight') stepLightbox(1);
+      else if (box.actual && /^Arrow/.test(e.key)) {  // one photo at actual size: the arrows pan it
+        e.preventDefault();
+        if (e.key === 'ArrowLeft') stage.scrollLeft -= 80;
+        else if (e.key === 'ArrowRight') stage.scrollLeft += 80;
+        else if (e.key === 'ArrowUp') stage.scrollTop -= 80;
+        else stage.scrollTop += 80;
+      }
       return;
     }
     if (e.key === 'Escape') closePanel(false);

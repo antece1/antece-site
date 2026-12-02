@@ -75,17 +75,21 @@
       if (done) return; done = true;
       if (intro.parentNode) intro.parentNode.removeChild(intro);
       document.documentElement.classList.remove('intro');
-      ['click', 'wheel'].forEach(function (ev) { window.removeEventListener(ev, skip, true); });
+      ['click', 'wheel', 'touchmove'].forEach(function (ev) { window.removeEventListener(ev, skip, true); });
       ['keydown', 'keyup'].forEach(function (ev) { window.removeEventListener(ev, key, true); });
     }
-    function skip() { intro.classList.add('is-skip'); setTimeout(end, 260); }
+    function skip() {
+      if (getComputedStyle(intro).opacity < 1) return;  // already fading out
+      intro.classList.add('is-skip');
+      setTimeout(end, 260);
+    }
     // Escape, Enter and Space only skip: they must not close a panel that opened under this screen
     function key(e) {
       var typing = e.target.closest && e.target.closest('input');
       if (e.key === 'Escape' || (!typing && (e.key === 'Enter' || e.key === ' '))) { e.preventDefault(); e.stopPropagation(); }
       if (e.type === 'keydown') skip();
     }
-    ['click', 'wheel'].forEach(function (ev) { window.addEventListener(ev, skip, { capture: true, passive: true }); });
+    ['click', 'wheel', 'touchmove'].forEach(function (ev) { window.addEventListener(ev, skip, { capture: true, passive: true }); });
     ['keydown', 'keyup'].forEach(function (ev) { window.addEventListener(ev, key, true); });
     // a click here must not take the focus out of the password field of a locked node
     intro.addEventListener('mousedown', function (e) { e.preventDefault(); });

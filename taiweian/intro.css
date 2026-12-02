@@ -47,7 +47,7 @@ html.intro #intro.is-skip { animation: intro-skip .25s ease forwards; }
 .intro-ring-wrap { position: absolute; inset: 0; animation: ir-out .45s .95s cubic-bezier(.5, 0, .7, .4) forwards; }
 .intro-pct { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 11px; color: #6c7c8c; }
 .intro-loading {
-  position: absolute; left: 62%; top: calc(50% + min(23vmin, 150px) * .62); color: #a5b1bd;
+  position: absolute; left: max(62%, calc(50% + min(23vmin, 150px) * .8)); top: calc(50% + min(23vmin, 150px) * .62); color: #a5b1bd;
   font: 200 clamp(20px, 3vw, 38px)/1 "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: .22em;
   animation: intro-blink 1s steps(2, jump-none) infinite;
 }

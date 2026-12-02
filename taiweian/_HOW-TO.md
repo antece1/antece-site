@@ -36,7 +36,7 @@ Writing in Chinese? Add `lang: zh-CN` under the title line.
 Pictures: upload them into the `taiweian/img/` folder, then write
 `![what the picture shows](/taiweian/img/photo.jpg)` in your post.
 
-To hide a post again, delete its file (or move it out of `_posts`).
+To hide a post again, delete its file, or add `published: false` under the title line.
 
 ## Change your name, bio or links
 

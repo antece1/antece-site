@@ -42,7 +42,10 @@ layout: taiweian-flow
     <p class="panel-kicker" id="panelKicker"></p>
     <h2 class="panel-title" id="panelTitle"></h2>
     <p class="panel-sub" id="panelSub"></p>
-    <button type="button" class="panel-hero" id="panelHero"><img alt=""></button>
+    <figure class="panel-hero" id="panelHero" hidden>
+      <button type="button" class="panel-hero-img" id="panelHeroBtn" aria-label="Open the original photo"><img alt=""></button>
+      <button type="button" class="panel-zoom" id="panelZoom">⤢ 放大原图 · Full size</button>
+    </figure>
     <p class="panel-text" id="panelText"></p>
     <ul class="panel-points" id="panelPoints"></ul>
     <div class="panel-photos" id="panelPhotos"></div>
@@ -51,8 +54,12 @@ layout: taiweian-flow
   </div>
 </aside>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-label="Photo" hidden>
-  <img id="lightboxImg" alt="">
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden>
+  <div class="lightbox-stage" id="lightboxStage"><img id="lightboxImg" alt=""></div>
+  <div class="lightbox-bar">
+    <button type="button" id="lightboxActual">1:1 原始像素 · Actual size</button>
+    <a id="lightboxOpen" href="/taiweian/" target="_blank" rel="noopener">↗ 新标签页打开原图 · Open original</a>
+  </div>
   <p class="lightbox-cap" id="lightboxCap"></p>
   <button type="button" class="lightbox-btn lightbox-prev" id="lightboxPrev" aria-label="Previous photo">‹</button>
   <button type="button" class="lightbox-btn lightbox-next" id="lightboxNext" aria-label="Next photo">›</button>

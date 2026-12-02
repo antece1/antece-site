@@ -6,6 +6,7 @@
   var data = JSON.parse(document.getElementById('flow-data').textContent);
   var chapters = data.chapters || [];
   var IMG = '/taiweian/img/pf/';
+  var FULL = IMG + 'full/';  // original photos (<name>.jpg); IMG has lighter .webp copies
   var STORE = 'taiweian-flow-visited';
 
   // Node sizes. h and a (the height where lines attach) are derived below.
@@ -428,13 +429,15 @@
     $('panelText').textContent = n.text || '';
 
     var photos = (n.photos || []).slice();
-    var hero = $('panelHero');
-    var heroSrc = photos.length ? IMG + photos[0] + '.webp' : (n.thumb ? IMG + n.thumb + '-t.webp' : '');
-    hero.hidden = !heroSrc;
-    hero.querySelector('img').src = heroSrc || '';
-    hero.querySelector('img').alt = n.title;
-    hero.disabled = !photos.length;
-    hero.onclick = function () { if (photos.length) openLightbox(photos, 0, n.title); };
+    var hero = $('panelHero'), heroImg = hero.querySelector('img');
+    hero.hidden = !(photos.length || n.thumb);
+    heroImg.alt = n.title;
+    if (photos.length) showPhoto(heroImg, photos[0]);
+    else if (n.thumb) { heroImg.dataset.want = ''; heroImg.src = IMG + n.thumb + '-t.webp'; }
+    else { heroImg.dataset.want = ''; heroImg.removeAttribute('src'); }
+    $('panelHeroBtn').disabled = !photos.length;
+    $('panelZoom').hidden = !photos.length;
+    $('panelHeroBtn').onclick = $('panelZoom').onclick = function () { if (photos.length) openLightbox(photos, 0, n.title); };
 
     var points = $('panelPoints');
     points.textContent = '';
@@ -522,19 +525,77 @@
     }
   }
 
-  // ---------- Lightbox ----------
-  var box = { list: [], i: 0, title: '' };
+  // ---------- Photos ----------
+  // Show the light .webp at once, then swap in the original .jpg when it has loaded.
+  function showPhoto(img, name, onFull) {
+    img.dataset.want = name;
+    img.classList.remove('is-full');
+    img.src = IMG + name + '.webp';
+    var full = new Image();
+    full.onload = function () {
+      if (img.dataset.want !== name) return;  // another photo was asked for meanwhile
+      img.src = full.src;
+      img.classList.add('is-full');
+      if (onFull) onFull();
+    };
+    full.src = FULL + name + '.jpg';
+  }
+
+  // ---------- Lightbox: fit to screen, or the original's actual pixels ----------
+  var box = { list: [], i: 0, title: '', actual: false };
+  var stage = $('lightboxStage'), boxImg = $('lightboxImg');
   function openLightbox(list, i, title) {
-    box = { list: list, i: i, title: title, opener: document.activeElement };
-    showLightbox();
+    box = { list: list, i: i, title: title, actual: false, opener: document.activeElement };
     $('lightbox').hidden = false;
+    showLightbox();
     $('lightboxClose').focus({ preventScroll: true });
   }
   function showLightbox() {
-    $('lightboxImg').src = IMG + box.list[box.i] + '.webp';
-    $('lightboxImg').alt = box.title;
+    var name = box.list[box.i];
+    box.actual = false;
+    boxImg.alt = box.title;
+    boxImg.style.width = boxImg.style.height = '';
+    showPhoto(boxImg, name, sizeLightbox);
+    $('lightboxOpen').href = FULL + name + '.jpg';
     $('lightboxCap').textContent = box.title + (box.list.length > 1 ? '  ·  ' + (box.i + 1) + ' / ' + box.list.length : '');
     $('lightboxPrev').hidden = $('lightboxNext').hidden = box.list.length < 2;
+    sizeLightbox();
+  }
+  // the size that fits the screen (small originals are enlarged up to 2x)
+  function fitSize(nw, nh) {
+    var narrow = window.innerWidth < 760;
+    var w = window.innerWidth - (narrow ? 16 : 150), h = window.innerHeight - (narrow ? 190 : 140);
+    var s = Math.min(w / nw, h / nh, 2);
+    return { w: Math.round(nw * s), h: Math.round(nh * s), s: s };
+  }
+  // pt: the screen point to keep under the cursor when switching to actual size
+  function sizeLightbox(pt) {
+    var nw = boxImg.naturalWidth, nh = boxImg.naturalHeight;
+    var isFull = boxImg.classList.contains('is-full');
+    var btn = $('lightboxActual');
+    if (!nw) { btn.hidden = true; return; }
+    var fit = fitSize(nw, nh);
+    // 1:1 is only worth offering when the original is bigger than the fitted view
+    btn.hidden = !isFull || fit.s >= 1;
+    if (btn.hidden) box.actual = false;
+    btn.textContent = box.actual ? '适应屏幕 · Fit to screen' : '1:1 原始像素 · Actual size';
+    stage.classList.toggle('is-actual', box.actual);
+    stage.classList.toggle('can-zoom', !btn.hidden && !box.actual);
+    var r = boxImg.getBoundingClientRect();
+    var fx = pt && r.width ? (pt.x - r.left) / r.width : 0.5, fy = pt && r.height ? (pt.y - r.top) / r.height : 0.5;
+    var w = box.actual ? nw : fit.w, h = box.actual ? nh : fit.h;
+    boxImg.style.width = w + 'px';
+    boxImg.style.height = h + 'px';
+    if (box.actual) {
+      var sx = pt ? pt.x : window.innerWidth / 2, sy = pt ? pt.y : window.innerHeight / 2;
+      stage.scrollLeft = fx * w - sx;
+      stage.scrollTop = fy * h - sy;
+    }
+  }
+  function toggleActual(pt) {
+    if ($('lightboxActual').hidden) return;
+    box.actual = !box.actual;
+    sizeLightbox(pt);
   }
   function stepLightbox(d) { box.i = (box.i + d + box.list.length) % box.list.length; showLightbox(); }
   function closeLightbox() {
@@ -609,7 +670,10 @@
   var resizeTimer;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (current) setZoom(zoom); }, 120);
+    resizeTimer = setTimeout(function () {
+      if (current) setZoom(zoom);
+      if (!$('lightbox').hidden) sizeLightbox();
+    }, 120);
   });
   $('reset').addEventListener('click', function () {
     if (!window.confirm('Reset your progress? · 重置进度？')) return;
@@ -622,7 +686,33 @@
   $('lightboxClose').addEventListener('click', closeLightbox);
   $('lightboxPrev').addEventListener('click', function () { stepLightbox(-1); });
   $('lightboxNext').addEventListener('click', function () { stepLightbox(1); });
-  $('lightbox').addEventListener('click', function (e) { if (e.target === this) closeLightbox(); });
+  $('lightboxActual').addEventListener('click', function () { toggleActual(null); });
+  // drag to pan the original (mouse); a click without dragging toggles fit / actual size
+  var boxDrag = null, boxDragged = false;
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !box.actual) return;
+    boxDrag = { x: e.clientX, y: e.clientY, sl: stage.scrollLeft, st: stage.scrollTop };
+    boxDragged = false;
+    e.preventDefault();
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!boxDrag) return;
+    var dx = e.clientX - boxDrag.x, dy = e.clientY - boxDrag.y;
+    if (!boxDragged && Math.abs(dx) + Math.abs(dy) > 5) { boxDragged = true; stage.classList.add('is-dragging'); }
+    if (boxDragged) { stage.scrollLeft = boxDrag.sl - dx; stage.scrollTop = boxDrag.st - dy; }
+  });
+  window.addEventListener('pointerup', function () {
+    if (!boxDrag) return;
+    boxDrag = null;
+    stage.classList.remove('is-dragging');
+    setTimeout(function () { boxDragged = false; }, 0);
+  });
+  stage.addEventListener('click', function (e) {
+    if (boxDragged) return;
+    if (e.target === boxImg) toggleActual({ x: e.clientX, y: e.clientY });
+    else if (!box.actual) closeLightbox();  // a click on the dark background
+  });
+  boxImg.addEventListener('load', function () { if (!$('lightbox').hidden) sizeLightbox(); });
 
   document.addEventListener('keydown', function (e) {
     if (!$('lightbox').hidden) {

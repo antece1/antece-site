@@ -1,5 +1,6 @@
 /* The portfolio flowchart on www.antece.com/taiweian/: one tree, read from left to right,
-   shown as one big map or as chapters (the visitor switches between the two).
+   shown as one big map or as chapters (the visitor switches between the two). The big map
+   has two styles: the branches, or a timeline.
    The nodes come from _data/taiweian_flow.yml (inlined into the page as JSON). */
 (function () {
   'use strict';
@@ -18,16 +19,29 @@
     }
     return null;
   }
-  // A chart is what is drawn at one time: the whole map, or one chapter.
-  var map = { id: '(map)', nodes: allNodes.filter(function (n) { return n.only !== 'chapters'; }) };
+  // A chart is what is drawn at one time: the whole map (as branches, or as a timeline), or one chapter.
+  var map = { id: '(map)', nodes: allNodes.filter(function (n) { return n.only !== 'chapters' && n.only !== 'timeline'; }) };
+  // the timeline: the first node, and the nodes with a date or drawn along one that has a date
+  var timeline = { id: 'timeline', nodes: allNodes.filter(function (n) { return n.kind === 'start' || n.when || n.along; }) };
+  var hasTimeline = timeline.nodes.length > 1;
+  function onTimeline(id) { return timeline.nodes.some(function (n) { return n.id === id; }); }
+  // the node itself, or the nearest one above it that is on the timeline
+  function nearestOnTimeline(id) {
+    for (var n = rawById[id], i = 0; n && i < 60; i++) {
+      if (onTimeline(n.id) && n.kind !== 'start') return n.id;
+      n = rawById[[].concat(n.from || [])[0]];
+    }
+    return rawById[id] && rawById[id].kind === 'start' ? id : '';
+  }
+  function isBig(ch) { return ch === map || ch === timeline; }
   chapters.forEach(function (c) {
-    c.nodes = allNodes.filter(function (n) { return chapterOf(n) === c; }).map(function (n) {
+    c.nodes = allNodes.filter(function (n) { return n.only !== 'timeline' && chapterOf(n) === c; }).map(function (n) {
       return n.id === c.head ? Object.assign({}, n, { kind: 'start', from: [] }) : n;
     });
   });
   var IMG = '/taiweian/img/pf/';
   var FULL = IMG + 'full/';  // original photos (<name>.jpg); IMG has lighter .webp copies
-  var STORE = 'taiweian-flow-visited', VIEW_STORE = 'taiweian-flow-view';
+  var STORE = 'taiweian-flow-visited', VIEW_STORE = 'taiweian-flow-view', KIND_STORE = 'taiweian-flow-map';
 
   // Node sizes. h and a (the height where lines attach) are derived below.
   var SIZES = {
@@ -76,9 +90,11 @@
   // a lock node shows [...] until it is unlocked
   function titleOf(n) { return n.kind === 'lock' && !n.open ? '[...]' : (n.title || ''); }
 
-  // ---------- View: 'map' or 'chapters' ----------
-  var view = 'map';
+  // ---------- View: 'map' or 'chapters'; the map is a 'tree' (branches) or 'time' (timeline) ----------
+  var view = 'map', mapKind = 'tree';
   try { if (localStorage.getItem(VIEW_STORE) === 'chapters' && chapters.length) view = 'chapters'; } catch (e) { /* private mode */ }
+  try { if (localStorage.getItem(KIND_STORE) === 'time' && hasTimeline) mapKind = 'time'; } catch (e) { /* private mode */ }
+  function big() { return mapKind === 'time' ? timeline : map; }
 
   var current = null;      // the chart on screen
   var lastChapter = chapters[0] || null;  // where the chapter view was left
@@ -99,6 +115,7 @@
   // ---------- Layout: a left-to-right tree ----------
   function layout(ch) {
     if (layouts[ch.id]) return layouts[ch.id];
+    if (ch === timeline) return (layouts[ch.id] = timeLayout(ch));
     var nodes = ch.nodes.map(function (raw) {
       var n = Object.assign({}, raw);
       n.from = [].concat(raw.from || []);
@@ -206,10 +223,185 @@
 
     var L = {
       nodes: nodes, byId: byId, edges: edges, groups: groupList,
-      W: maxX + PAD.r, H: maxY + PAD.b, top: minY - 20, bottom: maxY
+      W: maxX + PAD.r, H: maxY + PAD.b, top: minY - 20, bottom: maxY,
+      head: ch === map ? 2 * TAG_H : 0  // branch names can grow up to twice their height
     };
     layouts[ch.id] = L;
     return L;
+  }
+
+  // ---------- Layout: the timeline ----------
+  // One main line runs from left to right through everything. Each year is a heading on it,
+  // [ 2022 ], and the year's nodes follow in the order of their dates (`when:`), each on its own
+  // branch above or below the line. The nodes drawn along one (`along:`) branch off it.
+  // Time is not drawn to scale.
+  var TL = {
+    gap: 64,    // between two nodes next to each other
+    port: 34,   // from the main line's port to the node
+    kid: 52,    // from a node to the ones along it
+    rail: 24,   // above and below the line that joins them
+    clear: 88,  // between the main line and the nodes
+    date: 38,   // room above a node for its date
+    cut: 12,    // the slanted corners of the lines
+    first: 22,  // from a heading's port to its first node above or below
+    hub: { w: 340, h: 92, panel: 240 }, small: { w: 250, h: 62, panel: 0 }  // panel: half its width
+  };
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var today = new Date();
+  var NOW = today.getFullYear() * 12 + today.getMonth() + (today.getDate() - 1) / 31;
+  // "2024", "2024-06" or "2024-06-12" as a number of months
+  function readDate(s) {
+    if (s === 'now') return { t: NOW, text: 'Present' };
+    var m = /^((?:19|20)\d\d)(?:-(\d{1,2}))?(?:-(0?[1-9]|[12]\d|3[01]))?$/.exec(String(s == null ? '' : s));
+    if (!m || (m[2] && !MONTHS[m[2] - 1])) return null;
+    if (!m[2]) return { t: m[1] * 12 + 6, text: m[1] };  // only a year: the middle of it
+    var month = m[1] * 12 + (m[2] - 1);
+    return { t: month + (m[3] ? (m[3] - 1) / 31 : 0), text: MONTHS[m[2] - 1] + ' ' + m[1] };
+  }
+  function timeLayout(ch) {
+    var byId = Object.create(null);
+    var nodes = ch.nodes.map(function (raw) {
+      var n = Object.assign({}, raw);
+      n.S = (raw.kind === 'link' && raw.thumb && SIZES.pic) || SIZES[raw.kind] || SIZES.step;
+      n.home = raw.kind === 'start' ? null : chapterOf(raw);
+      n.follow = [];
+      if (raw.role) n.sub = raw.role;  // what the resume calls it
+      unlock(n);
+      byId[n.id] = n;
+      return n;
+    });
+    var start = nodes.filter(function (n) { return n.kind === 'start'; })[0];
+    var rest = nodes.filter(function (n) { return n !== start; });
+    var dated = [], undated = [];
+    rest.forEach(function (n) {
+      var a = readDate(n.when), b = a && n.until != null ? readDate(n.until) : null;
+      if (a) {
+        n.t = a.t;
+        n.dateText = a.text + (b && b.text !== a.text ? ' – ' + b.text : '');
+        dated.push(n);
+      } else if (n.along && byId[n.along] && byId[n.along] !== start && byId[n.along] !== n) byId[n.along].follow.push(n);
+      else undated.push(n);
+    });
+    dated.sort(function (a, b) { return a.t - b.t; });
+    // each node with the nodes along it, as a small tree; what is along nothing on the line is undated
+    var taken = Object.create(null);
+    function take(n) {
+      taken[n.id] = true;
+      n.kids = n.follow.filter(function (k) { return !taken[k.id]; });
+      n.kids.forEach(take);
+    }
+    dated.concat(undated).forEach(take);
+    rest.forEach(function (n) { if (!taken[n.id]) { undated.push(n); take(n); } });
+
+    // the size of a tree: up and dn from the height of its line, and where the nodes along it go
+    // (one: straight on; more: in pairs above and below the line that joins them)
+    function measure(n) {
+      n.up = n.S.a + (n.dateText ? TL.date : 0);
+      n.dn = n.S.h - n.S.a;
+      n.w = n.dateText ? Math.max(n.S.w, 180, n.dateText.length * 11 - 14) : n.S.w;  // room for the date
+      n.kids.forEach(measure);
+      for (var i = 0; i < n.kids.length; i += 2) {
+        var x = n.w + TL.kid, w = 0;
+        n.kids.slice(i, i + 2).forEach(function (k, j) {
+          k.dx = x;
+          k.dy = n.kids.length === 1 ? 0 : j ? TL.rail + k.up : -TL.rail - k.dn;
+          n.up = Math.max(n.up, k.up - k.dy);
+          n.dn = Math.max(n.dn, k.dn + k.dy);
+          w = Math.max(w, k.w);
+        });
+        n.w = x + w;
+      }
+    }
+
+    // along the main line: side -1 is above it, 1 below
+    var x0 = PAD.l + start.S.w, right = { '-1': x0, '1': x0 }, port = x0, lineEnd = x0, dashed = false;
+    var hubs = [], spine = [], blocks = [], hub = null, side = 1, fresh = { '-1': false, '1': false };
+    var up = start.S.a, dn = start.S.h - start.S.a;
+    function addHub(text, kind) {
+      var size = kind === 'none' ? TL.small : TL.hub;
+      var left = Math.max(right['-1'], right['1'], lineEnd) + (hub ? TL.gap : 0) + Math.max(90, size.panel - size.w / 2 + 30);
+      hub = { text: text, kind: kind, x: left, w: size.w, h: size.h, cx: left + size.w / 2, panel: size.panel, '-1': 120, '1': 120 };
+      hubs.push(hub);
+      spine.push({ x1: lineEnd, x2: left, dashed: dashed });
+      lineEnd = left + size.w;
+      port = right['-1'] = right['1'] = hub.cx;
+      fresh = { '-1': true, '1': true };
+      up = Math.max(up, 120);
+      dn = Math.max(dn, 120);
+    }
+    function addBlock(n) {
+      measure(n);
+      // the first one above and the first one below a heading start from the heading itself
+      function leftOn(sd) {
+        return fresh[sd] ? hub.cx + TL.first : Math.max(right[sd] + TL.gap, port + 26 + TL.port, lineEnd + 26 + TL.port, hub.cx + hub.panel + 16 + TL.port);
+      }
+      var above = leftOn(-1), below = leftOn(1);
+      side = above === below ? -side : above < below ? -1 : 1;
+      var left = side < 0 ? above : below;
+      var at = fresh[side] ? hub.cx : left - TL.port;
+      blocks.push({ n: n, side: side, x: left, port: at, hub: fresh[side] ? hub : null });
+      port = Math.max(port, at);
+      // the heading's panel reaches around its first nodes
+      if (fresh[side]) hub[side] = TL.clear + (side < 0 ? n.dn + n.S.a + (n.dateText ? TL.date : 0) : n.up + n.S.h - n.S.a) + 18;
+      fresh[side] = false;
+      right[side] = left + n.w;
+      var tall = Math.max(TL.clear + n.up + n.dn, at === hub.cx ? hub[side] : 0);  // the panel too
+      if (side < 0) up = Math.max(up, tall); else dn = Math.max(dn, tall);
+    }
+    var year = null, past = true;
+    function passNow() { past = false; addHub('今天 · Today', 'now'); dashed = true; }
+    dated.forEach(function (n) {
+      var now = n.when === 'now';  // on the Today heading
+      if (past && (now || n.t > NOW)) passNow();
+      var y = Math.floor(n.t / 12);
+      if (!now && y !== year) { year = y; addHub(String(y), 'year'); }
+      addBlock(n);
+    });
+    if (past) passNow();
+    if (undated.length) {
+      addHub('未注明 · Undated', 'none');
+      undated.forEach(addBlock);
+    }
+    var last = Math.max(right['-1'], right['1'], lineEnd);
+    spine.push({ x1: lineEnd, x2: last + 60, dashed: dashed, end: true });
+
+    // everything in its place, around the main line
+    var lineY = PAD.t + up, edges = [], dates = [], seq = [start];
+    function place(n, x, ay) {
+      n.x = x;
+      n.ay = ay;
+      n.y = ay - n.S.a;
+      n.depth = Math.min(8, Math.round((x - x0) / 500));
+      seq.push(n);
+      if (n.dateText) dates.push({ text: n.dateText, x: x, y: n.y - 14 });
+      n.kids.forEach(function (k) {
+        var x1 = x + n.S.w, x2 = x + k.dx, y2 = ay + k.dy, tx = x2 - TL.kid / 2, c = k.dy < 0 ? -TL.cut : TL.cut;
+        place(k, x2, y2);
+        edges.push({
+          p: n, c: k, ports: [[x1 + 8, ay], [x2 - 8, y2]],
+          d: 'M' + x1 + ' ' + ay + (k.dy ? 'H' + (tx - TL.cut) + 'L' + tx + ' ' + (ay + c) + 'V' + (y2 - c) + 'L' + (tx + TL.cut) + ' ' + y2 : '') + 'H' + x2
+        });
+      });
+    }
+    start.x = PAD.l;
+    start.ay = lineY;
+    start.y = lineY - start.S.a;
+    start.depth = 0;
+    blocks.forEach(function (b) {
+      var n = b.n, ay = b.side < 0 ? lineY - TL.clear - n.dn : lineY + TL.clear + n.up;
+      var from = lineY + (b.hub ? b.side * b.hub.h / 2 : 0);
+      place(n, b.x, ay);
+      edges.push({
+        p: n, c: n, ports: [[b.port, from], [n.x - 8, ay]],
+        d: 'M' + b.port + ' ' + from + 'V' + (ay - b.side * TL.cut) + 'L' + (b.port + TL.cut) + ' ' + ay + 'H' + n.x
+      });
+    });
+    return {
+      // in the order of time (a node drawn along another one comes right after it)
+      nodes: seq, byId: byId, edges: edges, groups: [],
+      time: { y: lineY, hubs: hubs, spine: spine, dates: dates },
+      W: last + PAD.r, H: lineY + dn + 24, top: lineY - up, bottom: lineY + dn, head: 0
+    };
   }
 
   // ---------- Background: big translucent triangles ----------
@@ -230,6 +422,15 @@
       }
     }
     return out;
+  }
+
+  // ... and, on the timeline, small plus marks
+  function crosses(W, H) {
+    var d = '';
+    for (var x = 160, i = 0; x < W; x += 340, i++) {
+      for (var y = 90 + (i % 2) * 150; y < H; y += 300) d += 'M' + (x - 9) + ' ' + y + 'h18M' + x + ' ' + (y - 9) + 'v18';
+    }
+    return '<path d="' + d + '" fill="none" stroke="#56606b" stroke-opacity=".35"/>';
   }
 
   // ---------- Rendering ----------
@@ -264,11 +465,11 @@
     e.style.width = n.S.w + 'px';
     e.style.setProperty('--d', n.depth);
     var locked = n.kind === 'lock' && !n.open;
-    e.setAttribute('aria-label', locked ? 'Locked, password required' :
-      titleOf(n) + (n.sub ? ', ' + n.sub : '') + (isLink && isExternal(n.url) ? ' (opens in a new tab)' : ''));
+    e.setAttribute('aria-label', locked ? 'Locked, password required' + (n.dateText ? ', ' + n.dateText : '') :
+      titleOf(n) + (n.sub ? ', ' + n.sub : '') + (n.dateText ? ', ' + n.dateText : '') + (isLink && isExternal(n.url) ? ' (opens in a new tab)' : ''));
     if (n.kind === 'lock') e.classList.toggle('is-locked', locked);
 
-    if (n.tag) e.classList.add('has-tag');
+    if (n.tag || n.dateText) e.classList.add('has-tag');  // a branch name or a date is above it
     if (n.S.chev) e.style.padding = n.S.chev + 'px 0';
     if (n.S.thumb) {
       var t = el('span', 'node-thumb');
@@ -312,20 +513,23 @@
 
     shapesSvg.setAttribute('width', L.W);
     shapesSvg.setAttribute('height', L.H);
-    shapesSvg.innerHTML = shapes(L.W, L.H, 7919 * (Math.max(0, chapters.indexOf(ch)) + 3));
+    shapesSvg.innerHTML = shapes(L.W, L.H, 7919 * (Math.max(0, chapters.indexOf(ch)) + 3)) + (L.time ? crosses(L.W, L.H) : '');
 
     edgesSvg.setAttribute('width', L.W);
     edgesSvg.setAttribute('height', L.H);
     var svg = '';
     L.edges.forEach(function (e, i) {
       var x1 = e.p.x + e.p.S.w, y1 = e.p.ay, x2 = e.c.x, y2 = e.c.ay;
-      var d = y1 === y2 ? 'M' + x1 + ' ' + y1 + 'H' + x2 : 'M' + x1 + ' ' + y1 + 'H' + e.trunk + 'V' + y2 + 'H' + x2;
+      var d = e.d || (y1 === y2 ? 'M' + x1 + ' ' + y1 + 'H' + x2 : 'M' + x1 + ' ' + y1 + 'H' + e.trunk + 'V' + y2 + 'H' + x2);
       svg += '<path data-e="' + i + '" d="' + d + '"/>';
-      svg += '<circle data-e="' + i + '" cx="' + x2 + '" cy="' + y2 + '" r="3"/>';
+      if (e.ports) e.ports.forEach(function (q) { svg += '<rect data-e="' + i + '" x="' + (q[0] - 4) + '" y="' + (q[1] - 4) + '" width="8" height="8"/>'; });
+      else svg += '<circle data-e="' + i + '" cx="' + x2 + '" cy="' + y2 + '" r="3"/>';
     });
-    edgesSvg.innerHTML = svg;
+    edgesSvg.innerHTML = (L.time ? spineSvg(L.time) : '') + svg;
+    document.body.classList.toggle('is-time', !!L.time);
 
     groupsLayer.textContent = '';
+    if (L.time) renderTime(L.time);
     L.groups.forEach(function (g) {
       var box = el('div', 'group');
       box.style.left = g.x1 + 'px';
@@ -354,6 +558,35 @@
     canvas.classList.add('is-in');
   }
 
+  // the timeline's own drawing: the main line, its headings and the dates
+  function spineSvg(T) {
+    var out = '';
+    T.spine.forEach(function (g) {
+      var x2 = g.end ? g.x2 - 10 : g.x2;
+      out += '<path class="spine' + (g.dashed ? ' spine--after' : '') + '" d="M' + g.x1 + ' ' + T.y + 'H' + x2 + '"/>';
+      if (g.end) out += '<path class="spine-end" d="M' + x2 + ' ' + (T.y - 9) + 'L' + (x2 + 16) + ' ' + T.y + 'L' + x2 + ' ' + (T.y + 9) + 'Z"/>';
+    });
+    T.hubs.forEach(function (h) {
+      [h.x, h.x + h.w].forEach(function (x) { out += '<rect class="spine-port" x="' + (x - 5) + '" y="' + (T.y - 5) + '" width="10" height="10"/>'; });
+    });
+    return out;
+  }
+  function renderTime(T) {
+    function add(cls, left, top, width, height, text) {
+      var e = el('div', cls);
+      e.style.left = left + 'px';
+      e.style.top = top + 'px';
+      if (width != null) { e.style.width = width + 'px'; e.style.height = height + 'px'; }
+      if (text) e.appendChild(el('span', null, text));
+      groupsLayer.appendChild(e);
+    }
+    T.hubs.forEach(function (h) {
+      if (h.panel) add('tl-panel', h.cx - h.panel, T.y - h[-1], 2 * h.panel, h[-1] + h[1]);
+    });
+    T.hubs.forEach(function (h) { add('tl-hub tl-hub--' + h.kind, h.x, T.y - h.h / 2, h.w, h.h, h.text); });
+    T.dates.forEach(function (d) { add('tl-date', d.x, d.y, null, null, d.text); });
+  }
+
   function refresh() {
     if (!current) return;
     var L = layout(current);
@@ -364,7 +597,9 @@
     });
     edgesSvg.querySelectorAll('[data-e]').forEach(function (e) {
       var edge = L.edges[+e.getAttribute('data-e')];
-      e.classList.toggle('on', isVisited(edge.p) && isVisited(edge.c));
+      var on = isVisited(edge.p) && isVisited(edge.c);
+      e.classList.toggle('on', on);
+      if (on && L.time) edgesSvg.appendChild(e);  // over the others: some lines share a part
     });
     $('pct').textContent = pct(current) + '%';
     $('chapters').querySelectorAll('.ch-btn').forEach(function (b, i) {
@@ -394,11 +629,12 @@
     var L = layout(current), vw = viewport.clientWidth, vh = viewport.clientHeight, b = band();
     zoom = z;
     offX = Math.max(0, (vw - L.W * z) / 2);
-    // the map starts just under the title in the top-left corner; a chapter sits between the title and the tabs
-    if (current === map) offY = Math.max(0, b.top - (L.top - 2 * TAG_H) * z);
+    // the branches start just under the title in the top-left corner; a chapter or the timeline sits in the middle
+    if (current === map) offY = Math.max(0, b.top - (L.top - L.head) * z);
+    else if (current === timeline) offY = Math.max(b.top - L.top * z, (b.top + b.bottom - (L.top + L.bottom) * z) / 2);
     else offY = Math.max(0, (b.top + b.bottom - (L.top + L.bottom) * z) / 2);
     // a chapter that fits has nothing to scroll
-    if (current !== map && L.H * z < vh + 1 && (L.bottom - L.top) * z < b.bottom - b.top + 1) offY = Math.max(0, Math.min(offY, vh - L.H * z));
+    if (!isBig(current) && L.H * z < vh + 1 && (L.bottom - L.top) * z < b.bottom - b.top + 1) offY = Math.max(0, Math.min(offY, vh - L.H * z));
     canvas.style.transform = 'translate(' + offX + 'px,' + offY + 'px) scale(' + z + ')';
     canvas.style.setProperty('--z', z);
     sizer.style.width = (Math.max(L.W * z, vw) + panelW()) + 'px';
@@ -415,27 +651,30 @@
   }
   function fitZoom() {
     var L = layout(current), b = band();
-    if (current !== map) return Math.min(viewport.clientWidth / L.W, viewport.clientHeight / L.H, (b.bottom - b.top) / (L.bottom - L.top));
-    return Math.min(viewport.clientWidth / L.W, (b.bottom - b.top) / (L.bottom - L.top + 2 * TAG_H));
+    if (!isBig(current)) return Math.min(viewport.clientWidth / L.W, viewport.clientHeight / L.H, (b.bottom - b.top) / (L.bottom - L.top));
+    return Math.min(viewport.clientWidth / L.W, (b.bottom - b.top) / (L.bottom - L.top + L.head));
   }
   function narrow() { return viewport.clientWidth < 760; }
   // the free band between the title (top left) and the buttons (bottom)
   function band() {
-    return { top: hud.getBoundingClientRect().bottom + 8, bottom: viewport.clientHeight - (current === map ? 70 : 90) };
+    return { top: hud.getBoundingClientRect().bottom + 8, bottom: viewport.clientHeight - (isBig(current) ? 70 : 90) };
   }
-  // The opening view. Map: the first node and every branch, with the branch names.
+  // The opening view. Branches: the first node and every branch, with the branch names. Timeline: from its start.
   // Chapter: from its first node, at a readable size.
   var homeAt = null;
   function showHome() {
     stopFlight();
-    var L = layout(current), b = band(), whole = current === map;
-    var top = L.top - (whole ? 2 * TAG_H : 0), bottom = L.bottom;  // branch names can grow up to twice their height
+    var L = layout(current), b = band(), whole = isBig(current);
+    var top = L.top - L.head, bottom = L.bottom;
     var z = (b.bottom - b.top) / (bottom - top);
-    if (whole) z = Math.min(0.8, Math.max(MIN_ZOOM, z));
+    var first = current === timeline && L.time.hubs[0];
+    // on a phone: the first node and the whole first heading
+    if (first) z = Math.min(narrow() ? Math.min(0.6, (viewport.clientWidth - 16) / (first.x + first.w - PAD.l + 8)) : 1.25, Math.max(0.5, z));
+    else if (whole) z = Math.min(0.8, Math.max(MIN_ZOOM, z));
     else z = narrow() ? 0.78 : Math.min(1, Math.max(0.75, z));
     applyZoom(z);
-    viewport.scrollLeft = 0;
-    viewport.scrollTop = whole ? 0 : Math.max(0, offY + ((top + bottom) / 2) * z - (b.top + b.bottom) / 2);
+    viewport.scrollLeft = first && narrow() ? (PAD.l - 8) * z - 8 : 0;
+    viewport.scrollTop = current === map ? 0 : Math.max(0, offY + ((top + bottom) / 2) * z - (b.top + b.bottom) / 2);
     homeAt = { z: z, x: viewport.scrollLeft, y: viewport.scrollTop };
   }
   // still where showHome() put us? (the window may have grown since, which limits scrolling)
@@ -485,10 +724,10 @@
   function pad2(i) { return (i < 10 ? '0' : '') + i; }
   // top-left corner: the chapter on screen, or on the map the branch of the open node
   function showTitle(n) {
-    var ch = current === map ? n && n.home : current;
+    var ch = isBig(current) ? n && n.home : current;
     $('chapterTitle').textContent = ch ? ch.title : 'Portfolio';
-    $('chapterNo').textContent = !ch ? '全图 · THE WHOLE MAP' :
-      current === map ? (ch.zh ? ch.zh + ' · ' : '') + ch.title.toUpperCase() :
+    $('chapterNo').textContent = !ch ? (current === timeline ? '时间线 · TIMELINE' : '全图 · THE WHOLE MAP') :
+      isBig(current) ? (ch.zh ? ch.zh + ' · ' : '') + ch.title.toUpperCase() :
         'CHAPTER ' + pad2(chapters.indexOf(ch)) + (ch.zh ? ' · ' + ch.zh : '');
     document.title = (ch ? ch.title + ' · ' : '') + NAME;
   }
@@ -500,7 +739,7 @@
     if (target && chapterById[target.goto]) { show(chapterById[target.goto]); return; }
     closePanel(true);
     current = ch;
-    if (ch !== map) lastChapter = ch;
+    if (!isBig(ch)) lastChapter = ch;
     var root = L.nodes.filter(function (n) { return n.kind === 'start'; })[0] || L.nodes[0];
     if (!root) return;
     visited.add(root.id);
@@ -510,18 +749,36 @@
     showHome();
     refresh();
     // keep the active tab in sight where the row of tabs scrolls (phones)
-    var tab = ch !== map && $('chapters').querySelector('.is-active');
+    var tab = !isBig(ch) && $('chapters').querySelector('.is-active');
     if (tab) $('chapters').scrollLeft = tab.offsetLeft - ($('chapters').clientWidth - tab.offsetWidth) / 2;
     if (target && target.kind !== 'link') openNode(target, true);
     else setHash(homeHash());
   }
 
   // ---------- The view switch and the chapter tabs ----------
-  var viewBtns = document.querySelectorAll('.hud-view button');
+  var viewBtns = document.querySelectorAll('[data-view]'), kindBtns = document.querySelectorAll('[data-kind]');
   function applyView() {
     document.body.classList.toggle('view-chapters', view === 'chapters');
     $('chapters').hidden = view !== 'chapters';
+    $('mapKind').hidden = view !== 'map' || !hasTimeline;
     viewBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false'); });
+    kindBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.kind === mapKind ? 'true' : 'false'); });
+  }
+  function openId() { return !panel.hidden && currentNode ? currentNode.id : ''; }
+  // the big map, with the given node open (on the timeline: the nearest one it has)
+  function showBig(id) { show(big(), mapKind === 'time' ? nearestOnTimeline(id) : id); }
+  function setKind(k) {
+    if (k === mapKind) return;
+    mapKind = k;
+    try { localStorage.setItem(KIND_STORE, k); } catch (e) { /* private mode */ }
+    applyView();
+    showBig(openId());
+  }
+  // an address can ask for either style of the big map
+  function showAt(at) {
+    if (isBig(at.chart)) { view = 'map'; mapKind = at.chart === timeline ? 'time' : 'tree'; }
+    applyView();
+    show(at.chart, at.node);
   }
   function setView(v) {
     if (v === view) return;
@@ -529,8 +786,8 @@
     try { localStorage.setItem(VIEW_STORE, v); } catch (e) { /* private mode */ }
     applyView();
     // an open node stays open in the other view
-    var open = !panel.hidden && currentNode ? currentNode.id : '';
-    if (v === 'map') show(map, open);
+    var open = openId();
+    if (v === 'map') showBig(open);
     else show((open && chapterOf(rawById[open])) || lastChapter, open);
   }
   chapters.forEach(function (ch, i) {
@@ -546,10 +803,17 @@
   });
 
   // ---------- Nodes: open, panel ----------
+  // (on the timeline: the one before and the one after it)
   function kidsOf(n) {
+    if (current === timeline) return beside(n, 1);
     return layout(current).nodes.filter(function (c) { return c.from.indexOf(n.id) >= 0; });
   }
+  function beside(n, step) {
+    var seq = layout(timeline).nodes, other = seq[seq.indexOf(n) + step];
+    return other ? [other] : [];
+  }
   function parentsOf(n) {
+    if (current === timeline) return beside(n, -1);
     var L = layout(current);
     return n.from.map(function (id) { return L.byId[id]; }).filter(Boolean);
   }
@@ -572,7 +836,8 @@
     visited.add(n.id);
     save();
     var locked = n.kind === 'lock' && !n.open;
-    $('panelKicker').textContent = (n.home ? n.home.title : 'Portfolio') + (n.group ? ' · ' + n.group : '');
+    $('panelKicker').textContent = (n.home ? n.home.title : 'Portfolio') +
+      (current === timeline ? (n.dateText ? ' · ' + n.dateText + (n.when_note ? ' · ' + n.when_note : '') : '') : n.group ? ' · ' + n.group : '');
     $('panelTitle').textContent = titleOf(n);
     $('panelSub').textContent = locked ? '需要密码 · Password required' : (n.sub || '');
     $('panelText').textContent = locked ? '' : (n.text || '');
@@ -638,15 +903,22 @@
 
     var nav = $('panelNav');
     nav.textContent = '';
-    var next = kidsOf(n);
+    var next = kidsOf(n), time = current === timeline;
     if (next.length) {
-      nav.appendChild(el('h3', null, '下一步 · Next'));
+      nav.appendChild(el('h3', null, time ? '下一个 · Next' : '下一步 · Next'));
       next.forEach(function (k) { nav.appendChild(navButton(k, false)); });
     }
     var back = parentsOf(n);
     if (back.length) {
-      nav.appendChild(el('h3', null, '上一步 · Back'));
+      nav.appendChild(el('h3', null, time ? '上一个 · Previous' : '上一步 · Back'));
       back.forEach(function (p) { nav.appendChild(navButton(p, true)); });
+    }
+    if (time && n.kind !== 'start' && layout(map).byId[n.id]) {
+      nav.appendChild(el('h3', null, '分支图 · Branches'));
+      var there = el('button', '', '在分支图里看 · See it in Branches');
+      there.type = 'button';
+      there.addEventListener('click', function () { setKind('tree'); });
+      nav.appendChild(there);
     }
 
     clearTimeout(closeTimer);
@@ -792,7 +1064,8 @@
     if (box.opener && document.contains(box.opener)) box.opener.focus({ preventScroll: true });
   }
 
-  // ---------- Address: #node on the map, #chapter or #chapter/node in the chapter view ----------
+  // ---------- Address: #node on the map, #timeline or #timeline/node on the timeline,
+  // #chapter or #chapter/node in the chapter view ----------
   var settingHash = false;
   function setHash(h) {
     if (location.hash.slice(1) === h) return;
@@ -806,11 +1079,14 @@
     var raw = location.hash.slice(1);
     try { raw = decodeURIComponent(raw); } catch (e) { raw = ''; }
     var parts = raw.split('/');
+    if (hasTimeline && parts[0] === timeline.id) return { chart: timeline, node: onTimeline(parts[1]) ? parts[1] : '' };
     var ch = chapterById[parts[0]];
     var id = parts[1] || (ch ? '' : parts[0]);
     var node = rawById[id];
+    if (node && node.only === 'timeline') return { chart: timeline, node: id };
     if (view === 'chapters') return { chart: (node && chapterOf(node)) || ch || chapters[0], node: node ? id : '' };
     if (!node && ch && rawById[ch.head].from) id = ch.head;  // a chapter's address opens its first node
+    if (mapKind === 'time' && (!rawById[id] || onTimeline(id))) return { chart: timeline, node: id };
     return { chart: map, node: id };
   }
 
@@ -824,6 +1100,11 @@
     if (n.kind === 'link') { visit(n); return; }  // the link opens normally
     e.preventDefault();
     activate(n);
+  });
+
+  // Tab on the timeline: keep the focused node in sight
+  nodesLayer.addEventListener('focusin', function (e) {
+    if (current === timeline && e.target.matches(':focus-visible')) e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 
   // drag to pan (mouse); touch screens scroll natively
@@ -876,6 +1157,9 @@
   $('zoomFit').addEventListener('click', function () { stopFlight(); applyZoom(Math.min(1.4, fitZoom())); viewport.scrollTo({ left: 0, top: 0 }); });
   viewBtns.forEach(function (b) {
     b.addEventListener('click', function () { setView(b.dataset.view); b.focus({ preventScroll: true }); });
+  });
+  kindBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setKind(b.dataset.kind); b.focus({ preventScroll: true }); });
   });
   var resizeTimer;
   window.addEventListener('resize', function () {
@@ -945,7 +1229,7 @@
   window.addEventListener('hashchange', function () {
     if (settingHash) return;
     var to = fromHash(), n = to.chart === current ? layout(current).byId[to.node] : null;
-    if (to.chart !== current || (n && n.goto)) show(to.chart, to.node);
+    if (to.chart !== current || (n && n.goto)) showAt(to);
     else if (n && n.kind !== 'link') openNode(n);
     else closePanel(false);
   });
@@ -1030,8 +1314,6 @@
   });
 
   // ---------- Start ----------
-  applyView();
-  var at = fromHash();
-  show(at.chart, at.node);
+  showAt(fromHash());
   restoreLock();
 })();

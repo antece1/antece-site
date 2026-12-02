@@ -1,7 +1,8 @@
 # The flowchart on www.antece.com/taiweian/
 #
 # One big tree read from left to right, starting at the first node. Visitors switch between
-# two views of it (top left): the whole map, or one chapter at a time.
+# two views of it (top left): the whole map, or one chapter at a time. The whole map has two
+# styles: the branches, or a timeline.
 #
 # chapters: one line per chapter, in order (00, 01, 02, ...)
 #   id       short name, used in the page address;  title, zh: its English and Chinese name
@@ -26,11 +27,23 @@
 #   url      only for kind link: the address it opens
 #   goto     jump to a chapter (its id) instead of opening the panel; use it with
 #            only: "chapters"
-#   only     "chapters": the node is left out of the whole map
+#   only     "chapters": the node is left out of the whole map;
+#            "timeline": it is only on the timeline
+#   when     puts the node on the timeline at this date: "2024", "2024-06" or "2024-06-12"
+#            ("?" = no date yet: it goes at the end, under Undated; a year alone = the middle of it)
+#            "now" = on the Today heading
+#   until    the end of the period: a date, or "now"
+#   along    instead of when: the id of a node on the timeline; this one is drawn after it
+#   role     the line under the node on the timeline (the job title), instead of sub
+#   when_note  a note after the date in the panel
 #   sealed   only for kind lock: the encrypted title, text and links (made with
 #            taiweian/_locktool.html, see taiweian/_HOW-TO.md)
 #
 # Put all text in "double quotes".
+#
+# The timeline's dates: battery, honglitronic, antece, adv, ba-physics, market-data and the awards
+# are from the resume. infocomm: the show was June 8-14, 2024. lamp: the date of the final project.
+# Dates with a when_note, and jobs: when the GitHub repository was made. pcb-design: when its files were made.
 
 title: "Michael An / Taiwei An"
 
@@ -159,6 +172,9 @@ nodes:
   - id: "battery"
     kind: "scene"
     from: "me"
+    when: "2022-03"
+    until: "2024-07"
+    role: "Lab Research Assistant"
     title: "Battery Materials Research"
     sub: "UCI DeepEM Lab"
     thumb: "battery"
@@ -177,6 +193,7 @@ nodes:
   - id: "prep"
     kind: "scene"
     from: "battery"
+    along: "battery"
     title: "Material Preparation"
     sub: "Grinding · weighing · samples"
     thumb: "grinding"
@@ -225,6 +242,7 @@ nodes:
       - "grinding"
       - "weighing"
       - "sample"
+    along: "prep"
     title: "Electrode Fabrication"
     sub: "Mixing · casting · punching"
     thumb: "slurry-cast"
@@ -272,6 +290,7 @@ nodes:
       - "mixing"
       - "casting"
       - "punching"
+    along: "electrode"
     title: "Tube Furnace"
     sub: "Heat treatment"
     thumb: "furnace"
@@ -283,6 +302,7 @@ nodes:
   - id: "echem"
     kind: "end"
     from: "furnace"
+    along: "furnace"
     title: "Electrochemical Testing"
     sub: "Measure and analyze"
     thumb: "echem"
@@ -292,6 +312,30 @@ nodes:
     photos:
       - "echem-1"
       - "echem-2"
+  - id: "award-urop-2023"
+    kind: "step"
+    from: "battery"
+    only: "timeline"
+    when: "2023"
+    title: "UROP Fellow"
+    sub: "Research award"
+    text: "2023 UROP Fellow Award, for research excellence."
+  - id: "award-surp-2024"
+    kind: "step"
+    from: "battery"
+    only: "timeline"
+    when: "2024"
+    title: "SURP Award"
+    sub: "Research award"
+    text: "2024 SURP Award, for research excellence."
+  - id: "award-urop-2024"
+    kind: "step"
+    from: "battery"
+    only: "timeline"
+    when: "2024"
+    title: "UROP Fellow"
+    sub: "Research award"
+    text: "2024 UROP Fellow Award, for research excellence."
   - id: "lab"
     kind: "link"
     from: "battery"
@@ -303,20 +347,47 @@ nodes:
   - id: "antece"
     kind: "scene"
     from: "me"
+    when: "2023-02"
+    until: "now"
+    role: "Co-founder, US operations"
     title: "Antece Technology"
     sub: "Engineering intern"
     thumb: "antece-logo"
-    text: "Engineering intern at Antece Tech, which makes network switches, LED matrix and mini LED products."
+    text: "Antece Tech makes network switches, LED matrix and mini LED products."
     what: "Antece (北京安科特智能科技有限公司) is a Beijing company, founded in 2008, that makes video and display equipment: matrix switchers, video wall processors and signal transmission gear for command centers and large screens."
-    did: "Worked as an engineering intern, and exhibited with the company at InfoComm 2024."
+    did: "Exhibited with the company at InfoComm 2024."
     photos:
       - "antece-logo"
     links:
       - label: "antece.com"
         url: "https://www.antece.com/"
+  - id: "honglitronic"
+    kind: "scene"
+    from: "antece"
+    only: "timeline"
+    when: "2021-09"
+    until: "2021-12"
+    title: "Honglitronic"
+    role: "Engineer Intern"
+    thumb: "mini-led-structure"
+    text: "Engineer intern at Honglitronic Co in Guangzhou, China."
+    did: "Designed, manufactured and tested mini LED components for display and lighting."
+    did_label: "做了什么 · What I did"
+    points:
+      - "Tested components with a spectrometer and helped validate prototypes against optical, thermal and reliability standards"
+      - "Worked with design, quality assurance and manufacturing teams"
+      - "Collected and analyzed experimental and production data, contributing to improvements in mini LED efficiency and durability"
+      - "Prepared technical reports, schematics and design documentation"
+    photos:
+      - "mini-led-structure"
+      - "mini-led-backlight"
+    links:
+      - label: "honglitronic.com"
+        url: "https://en.honglitronic.com/en/"
   - id: "products"
     kind: "scene"
     from: "antece"
+    along: "antece"
     title: "Products"
     sub: "Switches · LED matrix · mini LED"
     thumb: "amazon"
@@ -330,6 +401,7 @@ nodes:
   - id: "infocomm"
     kind: "scene"
     from: "antece"
+    when: "2024-06"
     title: "InfoComm 2024"
     sub: "Exhibitor"
     thumb: "infocomm-floor"
@@ -341,6 +413,8 @@ nodes:
   - id: "infocomm-badge"
     kind: "end"
     from: "infocomm"
+    along: "infocomm"
+    role: "Co-founder, US operations"
     title: "InfoComm Badge"
     sub: "Engineering intern"
     thumb: "infocomm-badge"
@@ -369,6 +443,7 @@ nodes:
   - id: "lamp"
     kind: "scene"
     from: "ucb"
+    when: "2025-12-11"
     title: "Adaptive Spectrum Night Lamp"
     sub: "Physics 111A final project"
     thumb: "nightlamp"
@@ -450,6 +525,7 @@ nodes:
   - id: "demo"
     kind: "end"
     from: "colors"
+    along: "lamp"
     title: "Final Demo"
     sub: "Video"
     thumb: "demo"
@@ -464,6 +540,8 @@ nodes:
   - id: "viz"
     kind: "end"
     from: "colors"
+    when: "2026-11-30"
+    when_note: "on GitHub"
     title: "Interactive Schematic"
     sub: "Animated current flow"
     thumb: "schematic"
@@ -475,6 +553,8 @@ nodes:
   - id: "pcb"
     kind: "end"
     from: "colors"
+    when: "2026-11-30"
+    when_note: "on GitHub"
     title: "Night Lamp v2 PCB"
     sub: "Interactive schematic"
     text: "An interactive one-rail schematic of a discrete-transistor night lamp PCB, with animated current flow."
@@ -485,6 +565,9 @@ nodes:
   - id: "adv"
     kind: "scene"
     from: "ucb"
+    when: "2026-01"
+    until: "2026-05"
+    role: "Advanced lab coursework"
     title: "Physics 111B"
     sub: "Advanced lab"
     thumb: "b111"
@@ -497,6 +580,7 @@ nodes:
   - id: "jj"
     kind: "scene"
     from: "adv"
+    along: "adv"
     group: "高级实验 Advanced lab"
     title: "Josephson Junction"
     sub: "JOS · superconductivity"
@@ -516,6 +600,7 @@ nodes:
   - id: "op"
     kind: "scene"
     from: "adv"
+    along: "adv"
     group: "高级实验 Advanced lab"
     title: "Optical Pumping"
     sub: "Rubidium (Rb-85 / Rb-87)"
@@ -534,6 +619,7 @@ nodes:
   - id: "mot"
     kind: "scene"
     from: "adv"
+    along: "adv"
     group: "高级实验 Advanced lab"
     title: "Atom Trapping (MOT)"
     sub: "Magneto-optical trap · Lab 3"
@@ -562,6 +648,7 @@ nodes:
   - id: "nld"
     kind: "scene"
     from: "adv"
+    along: "adv"
     group: "高级实验 Advanced lab"
     title: "Nonlinear Dynamics & Chaos"
     sub: "NLD · Lab 4"
@@ -582,6 +669,19 @@ nodes:
     photos:
       - "poster"
       - "poster-photo"
+  - id: "ba-physics"
+    kind: "end"
+    from: "ucb"
+    only: "timeline"
+    when: "2026-06"
+    title: "B.A. Physics"
+    sub: "UC Berkeley"
+    thumb: "ucb-cap"
+    text: "Bachelor of Arts in Physics, UC Berkeley, June 2026."
+    points:
+      - "Relevant coursework: Quantum Mechanics, Lab Data Analysis, Modern Statistical Prediction & Machine Learning"
+    photos:
+      - "ucb-cap"
 
   # ---------- Projects ----------
   - id: "projects"
@@ -591,6 +691,21 @@ nodes:
     sub: "Markets · hardware · automation"
     thumb: "projects"
     text: "Things I build on my own: market tools, hardware repair and automation."
+  - id: "market-data"
+    kind: "scene"
+    from: "projects"
+    only: "timeline"
+    when: "2025-06"
+    until: "now"
+    title: "Market Data System"
+    role: "Designed and directed"
+    text: "Real-Time Market Data Monitoring System. Designed and directed; implemented in Python."
+    what: "A system that pulls live market and options data through a brokerage API every minute during trading hours, covering 500+ tickers, and serves it to local web dashboards."
+    did: "Specified the requirements, and use it daily: check its outputs against live market data, find wrong or missing results, and drive fixes."
+    did_label: "做了什么 · What I did"
+    points:
+      - "Handles API rate limits, local caching, automatic reconnection and stale-data checks"
+      - "130+ automated tests"
   - id: "markets"
     kind: "step"
     from: "projects"
@@ -599,6 +714,7 @@ nodes:
   - id: "momentum"
     kind: "end"
     from: "markets"
+    along: "market-data"
     title: "Stock Momentum Picker"
     sub: "API · Python · local server"
     thumb: "momentum"
@@ -612,6 +728,7 @@ nodes:
   - id: "analyst"
     kind: "end"
     from: "markets"
+    along: "market-data"
     title: "Stock Analyst"
     sub: "Automated analysis"
     thumb: "analyst"
@@ -629,6 +746,7 @@ nodes:
   - id: "xbox"
     kind: "end"
     from: "hardware"
+    when: "?"
     title: "Xbox Repair"
     sub: "Soldering"
     thumb: "xbox"
@@ -642,6 +760,8 @@ nodes:
   - id: "pcb-design"
     kind: "step"
     from: "hardware"
+    when: "2026-11-30"
+    until: "now"
     title: "PCB Design"
     sub: "学习中 · Learning"
     text: "Learning PCB design in KiCad, in progress."
@@ -651,6 +771,7 @@ nodes:
   - id: "pcb-5v33"
     kind: "end"
     from: "pcb-design"
+    along: "pcb-design"
     title: "5 V → 3.3 V Board"
     sub: "USB-C · 2 layers · study board"
     thumb: "pcb-5v-kicad"
@@ -673,6 +794,8 @@ nodes:
   - id: "zzz"
     kind: "end"
     from: "automation"
+    when: "2026-11-21"
+    when_note: "on GitHub"
     title: "Auto-ZZZ"
     sub: "Game automation"
     thumb: "autozzz"
@@ -690,6 +813,7 @@ nodes:
   - id: "jobs"
     kind: "lock"
     from: "automation"
+    when: "2026-11"
     # title, text and links are encrypted
     sealed: "Yb3AFvsHIDdltVkZ1BcgBfpHQon0jdbuNEpxxKyakSJ5SifGKFugbIyam5eTClrpJxG2ZJKXBn9QDINF3nmVMGRAj3M0hLRVxxWat/BFI2HjyUHWlp3eotVoc/ZaPp/5b6fi6fbq4FD5h+mpG6e/8ad4ztQVzV3BlLLLudFz80G3Bgg+gVJsyplEUnkmyxU9pStAR8JwkpIkDxn4G5Fok237y5XxBJF2DPH7gHPbwRnmaa44oskyZAifXv52qSkytgoFR1nuL5Eltw9Ey7wdribI+3T2LyDbsiEdN3ZnIPzzL4ZlScgy/WbH+Odg9xtnrBzEkefc3Olj1IFPePKgd0hxiA1qvfkLRPvHnOVCx1IcLUvoAOPk3FWgXtvhcHlDGfeAe9qX6GMtrpPirQY3Ucrm8tzGyzdlFt4Ul2ZOXnx+k9A/BbrWd9XxuUvDiMO+4WvwDKxXmtH+csJ7XNxHh7HUkDk7pMgUI71aKRU5DQJA8ikB7hz5P2WNQDLX8jMicw+Q68XinlIpbZzFS9gnYjrS9g0EPoezya1EyQ=="
   - id: "guides"
@@ -700,6 +824,8 @@ nodes:
   - id: "oni"
     kind: "end"
     from: "guides"
+    when: "2026-11-29"
+    when_note: "on GitHub"
     title: "ONI Advanced Guide"
     sub: "缺氧进阶学习手册"
     thumb: "oni-power"
@@ -712,3 +838,26 @@ nodes:
     links:
       - label: "Open the guide"
         url: "https://antece1.github.io/oni-guide/"
+  - id: "this-site"
+    kind: "scene"
+    from: "projects"
+    only: "timeline"
+    when: "now"
+    when_note: "since Dec 1, 2026"
+    title: "This Website"
+    sub: "www.antece.com/taiweian"
+    thumb: "site-timeline"
+    text: "The site you are on: a portfolio drawn as a game-style flowchart."
+    what: "One set of nodes shown in three ways: branches, a timeline and chapters. Click a node to read about it and see its photos."
+    did: "Designed and directed it: the flowchart, the pages behind the nodes, the opening animation and this timeline."
+    did_label: "做了什么 · What I did"
+    points:
+      - "HTML, CSS and JavaScript on GitHub Pages"
+      - "Password-protected nodes that are decrypted in the browser"
+      - "A blog on the same site"
+    photos:
+      - "site-timeline"
+      - "site-branches"
+    links:
+      - label: "Blog"
+        url: "/taiweian/blog/"

@@ -158,7 +158,7 @@ button { font: inherit; color: inherit; }
 .node:hover .chev--top, .node:focus-visible .chev--top, .node.is-current .chev--top { transform: none; }
 .node:hover .chev--bottom, .node:focus-visible .chev--bottom, .node.is-current .chev--bottom { transform: rotate(180deg); }
 .node:hover .deco-bar, .node:focus-visible .deco-bar, .node.is-current .deco-bar { opacity: 1; transform: none; }
-.node.has-tag .chev--top { opacity: 0; }  /* the branch name is there */
+.node.has-tag .chev--top { opacity: 0; }  /* the branch name or the date is there */
 /* first node: chevrons sit in its own top and bottom margin, dark until hovered */
 .node--start .chev { width: 44px; height: 20px; margin-left: -22px; opacity: 1; filter: none;
   --chev-ghost: rgba(27, 33, 40, .32); --chev-l: #1b2128; --chev-r: #313a45; --chev-shine: rgba(255, 255, 255, .14); }
@@ -199,6 +199,10 @@ body::after { bottom: 0; height: 96px; background: linear-gradient(rgba(184, 189
   padding: 5px 14px 6px; border: 0; cursor: pointer; background: none; color: #c3cbd3;
   font: inherit; font-size: 12px; line-height: 1.3; letter-spacing: .04em; white-space: nowrap; transition: background .2s ease;
 }
+.hud-view[hidden] { display: none; }
+/* the two styles of the big map */
+.hud-kind { margin-left: -6px; background: rgba(37, 44, 53, .74); }
+.hud-kind button { color: #e3e8ed; }
 .hud-view button:hover { background: rgba(255, 255, 255, .1); color: #fff; }
 .hud-view button[aria-pressed="true"] { background: linear-gradient(90deg, var(--blue), var(--blue-2)); color: #fff; font-weight: 600; }
 .hud-view button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
@@ -246,6 +250,90 @@ body::after { bottom: 0; height: 96px; background: linear-gradient(rgba(184, 189
 .section-tag span { font-size: 12px; letter-spacing: .18em; color: var(--muted); }
 .section-tag { transform-origin: 0 100%; transform: scale(calc(1 / max(var(--z, 1), 0.56))); }
 .section-tag::after { content: ""; position: absolute; left: 0; bottom: -6px; width: 34px; height: 4px; background: var(--blue-2); }
+
+/* ---------- The timeline ---------- */
+/* the main line: always blue, with a heading for each year */
+.flow-edges path.spine { stroke: var(--blue); stroke-width: 4; filter: drop-shadow(0 0 5px rgba(47, 143, 240, .5)); }
+.flow-edges path.spine--after { stroke-width: 3; stroke-dasharray: 9 7; filter: none; }
+.flow-edges path.spine-end { fill: var(--blue); stroke: none; }
+.is-time .flow-edges path:not(.on):not([class*="spine"]) { stroke: #5e666f; stroke-width: 1.5; }
+.flow-edges rect { fill: #3a4552; }
+.flow-edges rect.on { fill: var(--blue-2); stroke: none; }
+.flow-edges rect.spine-port { fill: var(--blue); }
+
+/* [ 2022 ]: thin blue digits in tall brackets, on a grey panel with blue corner marks */
+.tl-panel {
+  --c: rgba(20, 92, 176, .9); position: absolute;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 34px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 24px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 34px 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px 24px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 34px 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px 24px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 34px 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 24px,
+    linear-gradient(118deg, rgba(255, 255, 255, .1) 38%, transparent 38.2%),
+    linear-gradient(242deg, rgba(40, 50, 60, .09) 46%, transparent 46.2%),
+    rgba(70, 80, 92, .2);
+  background-repeat: no-repeat;
+}
+.tl-hub { position: absolute; display: grid; place-items: center; white-space: nowrap; line-height: 1; color: #114f9b; }
+.tl-hub span { font-size: 80px; font-weight: 200; letter-spacing: .02em; margin-top: -.08em; }
+.tl-hub::before, .tl-hub::after { content: ""; position: absolute; top: 0; bottom: 0; width: 12px; border: 3px solid currentColor; }
+.tl-hub::before { left: 0; border-right: 0; }
+.tl-hub::after { right: 0; border-left: 0; }
+.tl-hub--now span { font-size: 44px; font-weight: 300; letter-spacing: .04em; margin-top: 0; }
+.tl-hub--none span { font-size: 27px; font-weight: 300; letter-spacing: .04em; margin-top: 0; }
+.tl-hub--none { color: var(--muted); }
+.tl-date {
+  position: absolute; white-space: nowrap; font-size: 16px; font-weight: 600; line-height: 1.1; letter-spacing: .02em; color: #0a3a76;
+  transform-origin: 0 100%; transform: translateY(-100%) scale(calc(1 / max(var(--z, 1), .78)));
+}
+
+/* nodes on the timeline: slanted pictures, faceted bars with a bracket on each side */
+.is-time .node--start .node-thumb { clip-path: polygon(0 0, calc(100% - 38px) 0, 100% 100%, 0 100%); }
+.is-time .node-sub { color: #333c46; }
+.is-time .node--scene .node-thumb, .is-time .node--end .node-thumb, .is-time .node--pic .node-thumb { clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 100%, 30px 100%); }
+.is-time .node-label {
+  position: relative;
+  background:
+    linear-gradient(112deg, transparent 54%, rgba(255, 255, 255, .09) 54.3% 68%, transparent 68.3%),
+    linear-gradient(68deg, transparent 64%, rgba(255, 255, 255, .07) 64.3% 82%, transparent 82.3%),
+    linear-gradient(90deg, #1f262e, #39434f);
+}
+.is-time .node.is-visited .node-label {
+  background:
+    linear-gradient(112deg, transparent 54%, rgba(255, 255, 255, .13) 54.3% 68%, transparent 68.3%),
+    linear-gradient(68deg, transparent 64%, rgba(8, 48, 104, .3) 64.3% 82%, transparent 82.3%),
+    linear-gradient(90deg, #0c4388, #1a6fd1 70%, #2279dd);
+  box-shadow: 0 8px 14px -5px rgba(26, 111, 209, .5);
+}
+/* [ ] on both sides of the bar */
+.is-time .node::before {
+  --b: #5e666f; content: ""; position: absolute; left: -8px; right: -8px; bottom: 11px; height: 37px; pointer-events: none;
+  background:
+    linear-gradient(var(--b), var(--b)) 0 0 / 1.5px 100%, linear-gradient(var(--b), var(--b)) 0 0 / 6px 1.5px, linear-gradient(var(--b), var(--b)) 0 100% / 6px 1.5px,
+    linear-gradient(var(--b), var(--b)) 100% 0 / 1.5px 100%, linear-gradient(var(--b), var(--b)) 100% 0 / 6px 1.5px, linear-gradient(var(--b), var(--b)) 100% 100% / 6px 1.5px;
+  background-repeat: no-repeat;
+}
+.is-time .node.is-visited::before { --b: #145cb0; }
+.is-time .node--start::before { bottom: 35px; height: 42px; }
+/* hovered or open: the bars above and below take over, and the glow is around the bar, not the slanted picture */
+.is-time .node:hover::before, .is-time .node:focus-visible::before, .is-time .node.is-current::before { opacity: 0; }
+.is-time .node.is-current::after { top: auto; bottom: 15px; height: 29px; }
+.is-time .node--start.is-current::after { bottom: 40px; height: 34px; }
+.is-time .node.node--lock.is-locked .node-label {
+  background: repeating-linear-gradient(112deg, rgba(255, 255, 255, .05) 0 26px, transparent 26px 60px), #2b2f36;
+}
+.is-time .node.node--lock.is-locked:hover .node-label { background-color: #3a2f33; }
+.is-time .node:not(.is-visited):not(.is-locked):hover .node-label {
+  background:
+    linear-gradient(112deg, transparent 54%, rgba(255, 255, 255, .09) 54.3% 68%, transparent 68.3%),
+    linear-gradient(68deg, transparent 64%, rgba(255, 255, 255, .07) 64.3% 82%, transparent 82.3%),
+    linear-gradient(90deg, #2c3540, #465260);
+}
+.is-time .node:hover .node-label, .is-time .node:focus-visible .node-label { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
+.is-time .node.is-visited:hover .node-label, .is-time .node.is-visited:focus-visible .node-label { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 8px 14px -5px rgba(26, 111, 209, .5); }
+/* the fade at the bottom starts below the last row; on short screens the title makes room */
+.is-time::after { height: 66px; }
+@media (max-height: 480px) { .is-time .hud-title h1, .is-time .hud-chapter, .is-time .hud-hint { display: none; } }
 
 /* ---------- Detail panel ---------- */
 .panel {
@@ -376,6 +464,10 @@ body::after { bottom: 0; height: 96px; background: linear-gradient(rgba(184, 189
   .ch-btn { flex: none; }
 }
 
+/* beside an open panel the two switches have room for the short names only */
+@media (max-width: 1090px) { .hud-kind button span { display: none; } }
+@media (max-width: 980px) { body:not(.view-chapters) .hud-view button span { display: none; } }
+
 @media (max-width: 760px) {
   .hud-title { left: 18px; top: 14px; }
   .hud-progress { width: 220px; font-size: 12px; }
@@ -400,6 +492,8 @@ body::after { bottom: 0; height: 96px; background: linear-gradient(rgba(184, 189
   .lightbox-bar button, .lightbox-bar a { padding: 7px 9px; font-size: 11.5px; }
   .lightbox-prev, .lightbox-next { top: auto; bottom: 56px; transform: none; }
 }
+
+@media (max-width: 379px) { .hud-kind:not([hidden]) ~ .hud-chapter { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .flow-canvas.is-in .node, .flow-canvas.is-in .flow-edges, .flow-canvas.is-in .flow-groups, .node.is-current::after { animation: none; }

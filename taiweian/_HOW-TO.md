@@ -46,8 +46,12 @@ links shown at the top right of the homepage. Each link has only a `title` and a
 ## Change the flowchart (the homepage)
 
 Visitors switch between two views at the top left: 大图 (one big map, the default) and 分章
-(five chapters, 00 to 04). Both show the same content, so you only edit it once. The page
+(five chapters, 00 to 04). Both show the same content (except nodes with an `only:` line), so you
+only edit it once. The page
 remembers each visitor's choice.
+
+The big map has two styles of its own: 分支 (branches, the default) and 时间线 (timeline). A link
+that opens the timeline: `www.antece.com/taiweian/#timeline`.
 
 Everything is one list of nodes in `_data/taiweian_flow.yml`. The comment at the
 top of that file lists every field a node can have. To add a node, copy one that looks like
@@ -59,6 +63,19 @@ The text a visitor reads after clicking a node: `text` (one line), `what` ("What
 The `chapters:` list at the top of the file names the chapters and says which node each one
 starts at (`head`). Those names are also the branch names on the map. A node with
 `only: "chapters"` is left out of the map (the Prologue chapter's menu works this way).
+
+### The timeline
+
+One main line runs through everything, with a heading for each year. A node is on the timeline
+when it has one of these lines:
+
+- `when: "2024-06"`: its date (`"2024"`, `"2024-06"` or `"2024-06-12"`). Add `until: "2025-03"` for a
+  period, or `until: "now"` if it is still going on. `when: "?"` puts it at the end as undated,
+  and `when: "now"` puts it on the Today heading.
+- `along: "its-id"`: no date of its own; it branches off that node.
+
+The year headings come from the dates. `role:` is the job title shown under a node on the timeline,
+and `only: "timeline"` keeps a node out of the branches and the chapters. Time is not to scale.
 
 ### Password-locked nodes
 

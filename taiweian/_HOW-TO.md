@@ -89,7 +89,8 @@ The picture shown when the link is shared (LinkedIn, messages) is
 
 ## Do not touch (the company page)
 
-- `index.html`, `CNAME`, `img/`, the logo files: these are the company page.
+- `index.html`, `CNAME`, `img/`, the logo files: these are the company page. The opening
+  animation on it (the `intro` blocks in `index.html`) plays once per browser tab.
 - `_config.yml` and `_layouts/` control how the personal pages are built. Change them only if you know why.
 
 If something you change breaks the build, GitHub keeps showing the last working version of

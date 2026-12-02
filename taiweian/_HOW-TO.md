@@ -50,8 +50,7 @@ Visitors switch between two views at the top left: 大图 (one big map, the defa
 only edit it once. The page
 remembers each visitor's choice.
 
-The big map has two styles of its own: 分支 (branches, the default) and 时间线 (timeline). A link
-that opens the timeline: `www.antece.com/taiweian/#timeline`.
+The big map has two styles of its own: 时间线 (timeline, the default) and 分支 (branches).
 
 Everything is one list of nodes in `_data/taiweian_flow.yml`. The comment at the
 top of that file lists every field a node can have. To add a node, copy one that looks like

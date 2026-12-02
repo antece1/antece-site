@@ -41,7 +41,7 @@
   });
   var IMG = '/taiweian/img/pf/';
   var FULL = IMG + 'full/';  // original photos (<name>.jpg); IMG has lighter .webp copies
-  var STORE = 'taiweian-flow-visited', VIEW_STORE = 'taiweian-flow-view', KIND_STORE = 'taiweian-flow-map';
+  var STORE = 'taiweian-flow-visited', VIEW_STORE = 'taiweian-flow-view', KIND_STORE = 'taiweian-flow-style';
 
   // Node sizes. h and a (the height where lines attach) are derived below.
   var SIZES = {
@@ -91,9 +91,9 @@
   function titleOf(n) { return n.kind === 'lock' && !n.open ? '[...]' : (n.title || ''); }
 
   // ---------- View: 'map' or 'chapters'; the map is a 'tree' (branches) or 'time' (timeline) ----------
-  var view = 'map', mapKind = 'tree';
+  var view = 'map', mapKind = hasTimeline ? 'time' : 'tree';
   try { if (localStorage.getItem(VIEW_STORE) === 'chapters' && chapters.length) view = 'chapters'; } catch (e) { /* private mode */ }
-  try { if (localStorage.getItem(KIND_STORE) === 'time' && hasTimeline) mapKind = 'time'; } catch (e) { /* private mode */ }
+  try { if (localStorage.getItem(KIND_STORE) === 'tree') mapKind = 'tree'; } catch (e) { /* private mode */ }
   function big() { return mapKind === 'time' ? timeline : map; }
 
   var current = null;      // the chart on screen

@@ -595,8 +595,9 @@ nodes:
   - id: "jos-manual"
     kind: "lock"
     from: "jj"
+    along: "jj"
     # title, text and links are encrypted
-    sealed: "kfTUBJI1c8HrvWmMQJIScJ3nxOqojFarhcAH/5Qjnh64gklF+pMqPX73uO/nkXG+nQCsJDzep25j84uW00qlAD6NgqK/c087hT5jknAcBZAN4NMA0Jrm5czZa56GgFFsKQ68q3Yz6MabYGx+T90Z/N2rrOy5a8E36jtd8rlehJUPw9A0L3qjCDx87AsE0eIOFIdUgNOBHb9TzMi8D5y8DmYyMN+iTYOsl+r+W9E3hPK9Xooqa0klS6GrbXI/e4TrauZZkN3kDhVVAAOTxXyMfuh1mJPCiTSeTcR1lUFvvVCNOKrWeaiKVGTvUgL+r/EfVZ8wL1JI0RB9SnO2Hbk7zgHqgYj652U5lWBNhQEA5tE+rfZFTmBYMNnTWEEcrgzBk4aKblt7WGaefGSpXW7QAHDzOGoEt9VlWGo6ub+UZjl4wV4+Qc6Dt4nV1qUJwNpp3PR82f2C83mYjPAsawQkvx2mjrjXJoQFrBdGKQ5yt27Ei6IdstAoeenBjBLXV3HXwuVMu4r2gyUW8qLv6NY/NOp+K+PtOht3ubpQ"
+    sealed: "DVBaD1Xz5LdT4yZeZWDtwGUvH6bn8+rw0jaPal3JJI8OON+zboYIm9fc9yuWkcVLJu59T9T/6FK2dalvjyg3VoFI1bQoUQDXmaVfpKJH6usZQhSFY156jYH1tVpYPCEdrqp13w2gt+14+Ahyb2R9ex30amJ6+5pY3LFHDoOGCylVOPS/2sX7lnXMr0G+ZPZcCnaibcOIsWGImb7yG1GOirSe0Kt8rKFWQxEmiR6/7l2FQsgOCOLCbYyHAA25siyiPCu92fADGJvF6jnOa4Unk8Hri138YgHp9BwXKH0c2O7yDkcGIK1Oti8WjkmvIq7e8LjlKvN/AXPA7H3zB1L8iqLxtyvGW5P6OWoM6Gy1ugd1mSbzRMbWWs+qhM/0X9tDI5lAIN9ZdGrMVV/2tS974UWmnw8JuS4xQunoOWiOJSAOzDVzGCcx5Pb1Uxb+Es4lJ98zc+pR44sw2CMRytxCnkopzZuDGw4YnQsIcPLJqf8yHAHRjiW468brT46jqkHJ/vSrPm2RqznvQXBtNKnd0Cbf9pWLIooywOCzn5SGR17pKoJyIFfnnRt14TInjeN0BGcN9FRUc0+zFgqtpSEf/djZPP1mWMuOSBIzyCDCOzotTacbpuPwuon8zWkexz7/sbPMf+8tPCRXspLyrneLWs/0aAZXKW8bGIbvv0S3V0q9iFDZkD7MMGawMdUd8eKnnArQyohy"
   - id: "op"
     kind: "scene"
     from: "adv"
@@ -614,8 +615,9 @@ nodes:
   - id: "opt-manual"
     kind: "lock"
     from: "op"
+    along: "op"
     # title, text and links are encrypted
-    sealed: "+7U/ZPU3QbRPTUzP5MVP9ZgUFnY+St6tUX4EQMST/7v53ararq4EvMJsDqabznEGsF2dxaYSBV6ZboZnwQpJDejNkqr95nNCzn/2BQrbuBlj0We03nDOX+K+foiudvHPXSuY9FEBsBbBe3uOBUaHYZS/dBJe/vQ/BtscbhTOskz9keWcDo23h9SwVBQ1D24ZFKV+H1YcIlSbOSamtE6lwu8eqXjNx/7I+Q8f2V3qOSb2AAdIUYrQabdhl1UkRjB092rfCpRa7EFuezy4L0gn3dPZ324bezP7kNmhmrEwNfztxsB4XtSDP3q4gbCyZEHfqAfWJ5Jii8TVV/MZ3ebf61j85fbvTi1jOWHm5jN6ZAXF6N759OC/SKOmRAzo6ix/ToInqLIYrFpzQ8XaSQ5bQeUrUUilZx8qhm53Ogt9fVkhXXWS8Lsy2rHSNqKEZdydZh71pGCcBQ7BJTU2ozjgX4J+YTvbgYsjKq+lNbCg2exZNV1fvjs/dIeVymVGLAvFYnd28Vfx32auQS6J3PmfvDfQQOddJBPTlRox5mwuJbrAG0a7F0bnvRtROWNYxdOJ9MrTQuAUKDjEb2bmtw0Hm5Cgn6W1pCZDEDvINYr3CqXwLdaJEqgk3f5tI70qV/z6VgGJVByiyAB6WFH8Wopcq8HBKS5MJjm5qXP5+45CUL8guFJouVZ6KlBYPN7nS6/nDbIWKY4JvDRtFZ0nJRQL"
+    sealed: "JghW2XrjJUcyxI52MBMx7fic6rxglKawePqFWBfhgOEQfHw5uTLC/q1brEHjGJgZ9TTPQ2Q/cPXyCo2XQ2JHEFE5uSgsJEgC8s37ENxabTO6ifeMKYKoCiBiiQWEkSU6lzXp+PDJv6RaezQnHi49PtPxP+XpmyfHHB8Zt2CUJ96fNdK5VnHDh9XUaYmrowHS7Q6RtQH4CVvLnfoqnPlL6KqEWkgjwQg1vxzhPzdM48NIMQ3kMePYsfN9AigvdbVxd1oKseco4EMwMjWLVLbkak8hqiU8n2XHNEkKrxxda2qGOo9h5PeryO1N3IIZBmfpoK2NDMUr4uCXeGSYWzIrgsWbWlzYfLveX+7gE/ChyaxCTz6SCKqRfD27alej7js89FICWjz/ftwgML8guIrwm4EN17Yz2iNdeBnTSIwMhwJaqngO2xcb1mhYV4pskPzAkpReSfuEd05YyXo6hsk/Ygm9oN1Gb+JygyOEk8ihQUhDw2K4eSxp0S5ii7IBkCTJtkaMDkW/uuHxI+PO3dFiSNmNqYa+NPKp5H6Pil6sucplvNl2UExjVRk7d5rb7cLWVQOtrIJKEIoTYVmYnmKE+HnJhX1I0wfwjG6aQbUK/W4cSCWgwy7/0I7zHhIU0I4XoC2Z1srpxydUFWbfJgPwMzTvz+nHMSxU7IZ/WjklYSbcMCziF4qfo1EBA+zykFIk2Qkyro8Eji7VfTehQghPuLMCNbPt+KzqlVWgxwZnOV4MnHEVTBw1qGYNWNBhtwTU8o/dZ42mRatRR5TNh2xQQ8ZTHmv6vZMnsVghgdb8uev7W6m88ZD4Ljcm3uv03MSPDtgK6LyUGRY3nvsY+w8VY0Y373wU1LbS1HdfWqNQ0/HyEFLKjfwO41yP"
   - id: "mot"
     kind: "scene"
     from: "adv"
@@ -633,8 +635,9 @@ nodes:
   - id: "mot-manual"
     kind: "lock"
     from: "mot"
+    along: "mot"
     # title, text and links are encrypted
-    sealed: "rwxxZ+ASowBRToZEFZHq2Zi+HnJSNez9hwnRd+C9RS7RtDAfO2XIh4gSg8Isx0SYtL8JHYYUoO1vBuCH6VvSIxbcGYPx+ZsmsaSJlBxqx8+2WKSPi1idN2cFIwspO5+/XkvcQzR/KYLdRCYSoBvIwg6K/XpgubRoSAEABcCDo18PXfpaK4QaNs33Fn2AYvog3POw4x/iBvOoznzn3lDP98GQ89eqsXmE4Dysu0WyuIIjFuOfx2HH9vajln8ORmPAuQjyJAXFu5nTNdNTa7bnr4PHcG7tQ7IiEEzJs6HDp1/qE0H/1MY7IrwZNqKjEYg+0hQoRrOOG5C9GD/pDSBgBnYD4kb5QrnzFKnG2njrixINanfThE0TDYcpZXPRS95hB8OO6w0ZxnF90AgtaKBmqX5gqayQHySt94jDdwNN5/VDsd6pj1aNW7IZDIC4sFA1BfHg+wkuWohml+8HRooZlOH+w6CjafJQMi1JqaPB/Aqcc7XHqxWCEQJPIOwkJa/BFAh0Kp+hiybyEbCXyqUJyFLbR2xoCw=="
+    sealed: "ZcdvXTARqa/RWD3Fk6Axp7enRmvuD0yoxbTDpaTwHNkhyYaWiYg/NmrgPkS0skmiBtcWiF8yOU+GFJEmloiQFEr3oHNVbvv8JrLDvyTWKd3xK9f4SvygDaWOjxJgTny6+gVJ9DgP+kwhow8e791CMYTYAMLrFnIj6vL/fY7Z5Gl3a/OBGL/YgQmqAzCdOPRnE0pqIrsKzjST+gtGMVRZFGYF5qj5mNnL9dxwhZno/T+6U2gFMaDN4g6DTxSEsIEMI/jGzThXxwHv9XI2hfoXMVZH8uuZ0N3jyqJXumCzOQTpjZP7ALt0bvB3q62alXAFl9Yiv2XtE1q+pHYx1Ah7akyqpqnq/suh1O7mBGu+otHzesCm8qk+/CfGYhAqiZrI0QE5qqmtMMgSWKUez/ncZIKVBxSeMlbbgm03QVy37l+6xem54BGMplglNbGbkBScM1MfXp45yFMTIyVyvjqHfX7S+eqqh2E1TblL2BEqX7oZUUxo1h3tWjI8HXCrAwakm1YIgGnQyUxEf5XCy6wh7RM3qkaKEP7oPzktdQ/E/UGBKCo0m4N0RDlfjuwQkLiBA0Bnuv1lNYfvvkuE0hcrauv+UZhFX6COUmFoKC+LOT0ugS4KU0rMsIxGMTYPSYWWnHVa8EmYge1KjHOgvw2ZimejaCcQVvvLr8pLvuKbvRjKPu/QgUIWoOYnmIWee9/u25f3/w=="
   - id: "motcam"
     kind: "end"
     from: "mot"

@@ -104,7 +104,7 @@ nodes:
     from: "pick"
     title: "Research"
     sub: "UCI DeepEM Lab"
-    thumb: "battery"
+    thumb: "lab-sign"
     goto: "research"
     only: "chapters"
   - id: "go-work"
@@ -177,7 +177,7 @@ nodes:
     role: "Lab Research Assistant"
     title: "Battery Materials Research"
     sub: "UCI DeepEM Lab"
-    thumb: "battery"
+    thumb: "lab-sign"
     text: "Electrode fabrication and testing in the DeepEM Lab at UC Irvine."
     what: "A battery electrode is a thin coating of mixed powders on metal foil. How it is made (the recipe, how evenly it is mixed and coated, how it is heat treated) decides how much charge it holds and how long it lasts."
     did: "I worked through the whole process by hand: preparing and weighing the materials, mixing and casting the slurry, punching electrodes, heat treating them in a tube furnace, and testing them electrochemically."
@@ -186,7 +186,7 @@ nodes:
       - "Slurry mixing · slurry casting · electrode punching"
       - "Tube furnace · electrochemical testing"
     photos:
-      - "lab-door"
+      - "lab-sign"
     links:
       - label: "Lab website"
         url: "https://sites.google.com/view/deepem/group-members"

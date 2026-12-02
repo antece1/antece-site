@@ -76,7 +76,9 @@ it. The lock keeps things out of casual view and out of search engines; it is no
 
 Pictures for the chart go in `taiweian/img/pf/`:
 
-- `name.webp`: a full-size photo, used in a node's `photos:` list (the detail panel).
+- `name.webp`: a lighter copy of a photo, used in a node's `photos:` list (the detail panel).
+- `full/name.jpg`: the original photo under the same name, for the full-size viewer. Every
+  photo in a `photos:` list needs one.
 - `name-t.webp`: a 480 x 240 thumbnail, used by a node's `thumb:` (start, scene and end nodes).
 
 Write the names in the yml without the `.webp` / `-t.webp` ending. File names are

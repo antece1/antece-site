@@ -161,7 +161,7 @@
       n.rel = kids.rel;
       n.hangRel = hangs.rel;
       n.up = Math.max(n.S.a + (n.tag ? TAG_H : 0), kids.up, hangs.up);
-      n.dn = Math.max(n.S.h - n.S.a, kids.dn, hangs.dn);
+      n.dn = Math.max(n.S.h - n.S.a, kids.dn, hangs.dn) + (n.tag ? 34 : 0);  // clear of the group boxes
     }
     function place(n, ay) {
       n.ay = ay;
@@ -387,24 +387,22 @@
   // ---------- Zoom and scrolling ----------
   // A chart smaller than the screen is centred (offX / offY); a bigger one scrolls.
   var offX = 0, offY = 0;
-  var MIN_ZOOM = 0.2;  // low enough for "fit" to show the whole map
+  var MIN_ZOOM = 0.2;  // smaller only when "fit" needs it
   function applyZoom(z) {
     var L = layout(current), vw = viewport.clientWidth, vh = viewport.clientHeight;
     zoom = z;
     offX = Math.max(0, (vw - L.W * z) / 2);
-    var gapY = vh - L.H * z;
-    if (gapY <= 0) offY = 0;
-    // a map shorter than the screen starts just under the title in the top-left corner
-    else if (current === map) offY = Math.min(gapY, Math.max(0, band().top - (L.top - 2 * TAG_H) * z));
-    else offY = gapY / 2;
+    // the map starts just under the title in the top-left corner
+    if (current === map) offY = Math.max(0, band().top - (L.top - 2 * TAG_H) * z);
+    else offY = Math.max(0, (vh - L.H * z) / 2);
     canvas.style.transform = 'translate(' + offX + 'px,' + offY + 'px) scale(' + z + ')';
     canvas.style.setProperty('--z', z);
     sizer.style.width = (Math.max(L.W * z, vw) + panelW()) + 'px';
-    sizer.style.height = Math.max(L.H * z, vh) + 'px';
+    sizer.style.height = Math.max(L.H * z + (current === map ? offY : 0), vh) + 'px';
   }
   function setZoom(z, cx, cy) {
     stopFlight();
-    z = Math.min(1.4, Math.max(MIN_ZOOM, z));
+    z = Math.min(1.4, Math.max(Math.min(MIN_ZOOM, fitZoom()), z));
     if (cx == null) { cx = viewport.clientWidth / 2; cy = viewport.clientHeight / 2; }
     var wx = (viewport.scrollLeft + cx - offX) / zoom, wy = (viewport.scrollTop + cy - offY) / zoom;
     applyZoom(z);
@@ -412,8 +410,9 @@
     viewport.scrollTop = offY + wy * z - cy;
   }
   function fitZoom() {
-    var L = layout(current);
-    return Math.min(viewport.clientWidth / L.W, viewport.clientHeight / L.H);
+    var L = layout(current), b = band();
+    if (current !== map) return Math.min(viewport.clientWidth / L.W, viewport.clientHeight / L.H);
+    return Math.min(viewport.clientWidth / L.W, (b.bottom - b.top) / (L.bottom - L.top + 2 * TAG_H));
   }
   function narrow() { return viewport.clientWidth < 760; }
   // the free band between the title (top left) and the buttons (bottom)
@@ -432,7 +431,7 @@
     else z = narrow() ? 0.78 : Math.min(1, Math.max(0.75, z));
     applyZoom(z);
     viewport.scrollLeft = 0;
-    viewport.scrollTop = Math.max(0, offY + ((top + bottom) / 2) * z - (b.top + b.bottom) / 2);
+    viewport.scrollTop = whole ? 0 : Math.max(0, offY + ((top + bottom) / 2) * z - (b.top + b.bottom) / 2);
     homeAt = { z: z, x: viewport.scrollLeft, y: viewport.scrollTop };
   }
   // still where showHome() put us? (the window may have grown since, which limits scrolling)
@@ -845,7 +844,7 @@
 
   $('zoomIn').addEventListener('click', function () { setZoom(zoom * 1.2); });
   $('zoomOut').addEventListener('click', function () { setZoom(zoom / 1.2); });
-  $('zoomFit').addEventListener('click', function () { stopFlight(); applyZoom(Math.max(MIN_ZOOM, fitZoom())); viewport.scrollTo({ left: 0, top: 0 }); });
+  $('zoomFit').addEventListener('click', function () { stopFlight(); applyZoom(fitZoom()); viewport.scrollTo({ left: 0, top: 0 }); });
   viewBtns.forEach(function (b) {
     b.addEventListener('click', function () { setView(b.dataset.view); b.focus({ preventScroll: true }); });
   });
@@ -954,6 +953,8 @@
         if (old) old.parentNode.replaceChild(nodeEl(n), old);
       });
       refresh();
+      if (currentNode && !panel.hidden && [currentNode].concat(kidsOf(currentNode), parentsOf(currentNode))
+        .some(function (n) { return n.kind === 'lock'; })) openNode(currentNode);
       return key;
     });
   }
@@ -969,13 +970,11 @@
     var saved = null;
     try { saved = sessionStorage.getItem(LOCK_STORE); } catch (e) { /* no storage */ }
     if (!saved) return;
-    subtle.importKey('raw', fromB64(saved), 'AES-GCM', false, ['decrypt']).then(unlockWith).then(function () {
-      if (currentNode && currentNode.kind === 'lock' && !panel.hidden) openNode(currentNode);
-    }).catch(function () { try { sessionStorage.removeItem(LOCK_STORE); } catch (e) { /* ignore */ } });
+    subtle.importKey('raw', fromB64(saved), 'AES-GCM', false, ['decrypt']).then(unlockWith).catch(function () { try { sessionStorage.removeItem(LOCK_STORE); } catch (e) { /* ignore */ } });
   }
   $('panelLock').addEventListener('submit', function (e) {
     e.preventDefault();
-    var form = this, input = $('lockInput'), msg = $('lockMsg'), btn = form.querySelector('button'), n = currentNode;
+    var form = this, input = $('lockInput'), msg = $('lockMsg'), btn = form.querySelector('button');
     form.classList.remove('is-wrong');
     if (!subtle) { msg.textContent = '此浏览器无法解锁 · This browser cannot unlock it (needs HTTPS)'; return; }
     if (!input.value) { input.focus(); return; }
@@ -984,7 +983,7 @@
     tryPassword(input.value).then(function () {
       input.value = '';
       msg.textContent = '';
-      if (n && currentNode === n) { openNode(n); $('panelClose').focus({ preventScroll: true }); }
+      if (currentNode && currentNode.kind === 'lock' && !panel.hidden) $('panelClose').focus({ preventScroll: true });
     }).catch(function () {
       msg.textContent = '密码不对 · Wrong password';
       void form.offsetWidth;

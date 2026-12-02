@@ -117,7 +117,8 @@ button { font: inherit; color: inherit; }
 .node:hover .node-thumb img, .node:focus-visible .node-thumb img { filter: none; transform: scale(1.04); }
 .node:hover .node-label, .node:focus-visible .node-label { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
 .node:not(.is-visited):hover .node-label { background: #33404e; }
-.node:focus-visible { outline: none; }
+/* same width on screen at any zoom */
+.node:focus-visible { outline: calc(2px / var(--z, 1)) solid var(--blue); outline-offset: calc(3px / var(--z, 1)); }
 .node.is-current::after {
   content: ""; position: absolute; inset: -2px; pointer-events: none;
   box-shadow: 0 0 0 1px rgba(47, 143, 240, .55), 0 0 24px rgba(47, 143, 240, .45);
@@ -231,7 +232,8 @@ body::after { bottom: 0; height: 96px; background: linear-gradient(rgba(184, 189
   background: rgba(37, 44, 53, .88); color: #e3e8ed; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
 }
 .hud-tools button:hover { background: var(--blue); }
-.hud-tools button:focus-visible, .ch-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* inset, because clip-path cuts off anything outside the shape */
+.hud-tools button:focus-visible, .ch-btn:focus-visible, .panel-links a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 
 /* branch names on the map */
 .section-tag {

@@ -24,7 +24,8 @@
 #   photos   pictures for the panel: names from taiweian/img/pf/ without ".webp"
 #   links    buttons in the panel (label and url)
 #   url      only for kind link: the address it opens
-#   goto     jump to a chapter (its id) instead of opening the panel
+#   goto     jump to a chapter (its id) instead of opening the panel; use it with
+#            only: "chapters"
 #   only     "chapters": the node is left out of the whole map
 #   sealed   only for kind lock: the encrypted title, text and links (made with
 #            taiweian/_locktool.html, see taiweian/_HOW-TO.md)
@@ -106,7 +107,7 @@ nodes:
     from: "pick"
     title: "UC Berkeley"
     sub: "Physics 111A · 111B"
-    thumb: "ucb"
+    thumb: "ucb-cap"
     goto: "ucb"
     only: "chapters"
   - id: "go-projects"
@@ -351,9 +352,11 @@ nodes:
     from: "me"
     title: "UC Berkeley Physics"
     sub: "Physics 111A · 111B"
-    thumb: "ucb"
+    thumb: "ucb-cap"
     text: "Lab coursework at UC Berkeley: a circuit design final project in Physics 111A and four experiments in the Physics 111B advanced lab."
     what: "Physics 111A is Berkeley's electronics and instrumentation lab. Physics 111B is the advanced lab, where you run research-grade experiments on your own and write each one up as a report."
+    photos:
+      - "ucb-cap"
   - id: "lamp"
     kind: "scene"
     from: "ucb"
@@ -499,7 +502,7 @@ nodes:
   - id: "jos-manual"
     kind: "lock"
     from: "jj"
-    # the lab manual (a link to the lab's own public copy); title, text and link are encrypted
+    # title, text and links are encrypted
     sealed: "kfTUBJI1c8HrvWmMQJIScJ3nxOqojFarhcAH/5Qjnh64gklF+pMqPX73uO/nkXG+nQCsJDzep25j84uW00qlAD6NgqK/c087hT5jknAcBZAN4NMA0Jrm5czZa56GgFFsKQ68q3Yz6MabYGx+T90Z/N2rrOy5a8E36jtd8rlehJUPw9A0L3qjCDx87AsE0eIOFIdUgNOBHb9TzMi8D5y8DmYyMN+iTYOsl+r+W9E3hPK9Xooqa0klS6GrbXI/e4TrauZZkN3kDhVVAAOTxXyMfuh1mJPCiTSeTcR1lUFvvVCNOKrWeaiKVGTvUgL+r/EfVZ8wL1JI0RB9SnO2Hbk7zgHqgYj652U5lWBNhQEA5tE+rfZFTmBYMNnTWEEcrgzBk4aKblt7WGaefGSpXW7QAHDzOGoEt9VlWGo6ub+UZjl4wV4+Qc6Dt4nV1qUJwNpp3PR82f2C83mYjPAsawQkvx2mjrjXJoQFrBdGKQ5yt27Ei6IdstAoeenBjBLXV3HXwuVMu4r2gyUW8qLv6NY/NOp+K+PtOht3ubpQ"
   - id: "op"
     kind: "scene"
@@ -507,16 +510,17 @@ nodes:
     group: "高级实验 Advanced lab"
     title: "Optical Pumping"
     sub: "Rubidium (Rb-85 / Rb-87)"
-    thumb: "optical"
+    thumb: "optical-scope"
     text: "Physics 111B advanced lab with rubidium (Rb-85 / Rb-87)."
     what: "Circularly polarized light pumps rubidium atoms into one magnetic sublevel, where they stop absorbing the light. A radio-frequency field at exactly the Zeeman resonance stirs them out again and the vapor absorbs more, which is easy to detect. The resonance frequency grows with the magnetic field at a rate set by the nucleus."
     did: "We measured the Zeeman resonance against the applied field for both isotopes (the V-shaped plot) and fit straight lines (R² above 0.997). The ratio of the slopes, 0.6618, matches the nuclear spins 5/2 and 3/2 (theory 0.6667, within 0.7%), and the intercepts give the Earth's ambient field."
     photos:
+      - "optical-scope"
       - "optical-pumping"
   - id: "opt-manual"
     kind: "lock"
     from: "op"
-    # the lab manual (a link to the lab's own public copy); title, text and link are encrypted
+    # title, text and links are encrypted
     sealed: "+7U/ZPU3QbRPTUzP5MVP9ZgUFnY+St6tUX4EQMST/7v53ararq4EvMJsDqabznEGsF2dxaYSBV6ZboZnwQpJDejNkqr95nNCzn/2BQrbuBlj0We03nDOX+K+foiudvHPXSuY9FEBsBbBe3uOBUaHYZS/dBJe/vQ/BtscbhTOskz9keWcDo23h9SwVBQ1D24ZFKV+H1YcIlSbOSamtE6lwu8eqXjNx/7I+Q8f2V3qOSb2AAdIUYrQabdhl1UkRjB092rfCpRa7EFuezy4L0gn3dPZ324bezP7kNmhmrEwNfztxsB4XtSDP3q4gbCyZEHfqAfWJ5Jii8TVV/MZ3ebf61j85fbvTi1jOWHm5jN6ZAXF6N759OC/SKOmRAzo6ix/ToInqLIYrFpzQ8XaSQ5bQeUrUUilZx8qhm53Ogt9fVkhXXWS8Lsy2rHSNqKEZdydZh71pGCcBQ7BJTU2ozjgX4J+YTvbgYsjKq+lNbCg2exZNV1fvjs/dIeVymVGLAvFYnd28Vfx32auQS6J3PmfvDfQQOddJBPTlRox5mwuJbrAG0a7F0bnvRtROWNYxdOJ9MrTQuAUKDjEb2bmtw0Hm5Cgn6W1pCZDEDvINYr3CqXwLdaJEqgk3f5tI70qV/z6VgGJVByiyAB6WFH8Wopcq8HBKS5MJjm5qXP5+45CUL8guFJouVZ6KlBYPN7nS6/nDbIWKY4JvDRtFZ0nJRQL"
   - id: "mot"
     kind: "scene"
@@ -534,7 +538,7 @@ nodes:
   - id: "mot-manual"
     kind: "lock"
     from: "mot"
-    # the lab manual (a link to the lab's own public copy); title, text and link are encrypted
+    # title, text and links are encrypted
     sealed: "rwxxZ+ASowBRToZEFZHq2Zi+HnJSNez9hwnRd+C9RS7RtDAfO2XIh4gSg8Isx0SYtL8JHYYUoO1vBuCH6VvSIxbcGYPx+ZsmsaSJlBxqx8+2WKSPi1idN2cFIwspO5+/XkvcQzR/KYLdRCYSoBvIwg6K/XpgubRoSAEABcCDo18PXfpaK4QaNs33Fn2AYvog3POw4x/iBvOoznzn3lDP98GQ89eqsXmE4Dysu0WyuIIjFuOfx2HH9vajln8ORmPAuQjyJAXFu5nTNdNTa7bnr4PHcG7tQ7IiEEzJs6HDp1/qE0H/1MY7IrwZNqKjEYg+0hQoRrOOG5C9GD/pDSBgBnYD4kb5QrnzFKnG2njrixINanfThE0TDYcpZXPRS95hB8OO6w0ZxnF90AgtaKBmqX5gqayQHySt94jDdwNN5/VDsd6pj1aNW7IZDIC4sFA1BfHg+wkuWohml+8HRooZlOH+w6CjafJQMi1JqaPB/Aqcc7XHqxWCEQJPIOwkJa/BFAh0Kp+hiybyEbCXyqUJyFLbR2xoCw=="
   - id: "motcam"
     kind: "end"

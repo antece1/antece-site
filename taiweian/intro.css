@@ -7,7 +7,8 @@ html.intro #intro {
   font: 10px/1.3 Consolas, "SFMono-Regular", Menlo, monospace; letter-spacing: .14em;
   animation: intro-out .35s 1.75s ease forwards;
 }
-html.intro #intro.is-skip { animation: intro-out .25s ease forwards; }
+/* its own name, so the fade starts fresh and the screen keeps catching the tap until it is gone */
+html.intro #intro.is-skip { animation: intro-skip .25s ease forwards; }
 .intro-plane { position: absolute; background: rgba(255, 255, 255, .6); pointer-events: none; }
 .intro-plane--a { inset: 0 0 0 38%; clip-path: polygon(30% 0, 100% 0, 100% 100%, 72% 100%); }
 .intro-plane--b { inset: 0; background: rgba(255, 255, 255, .35); clip-path: polygon(0 0, 22% 0, 0 46%); }
@@ -80,6 +81,7 @@ html.intro #intro.is-skip { animation: intro-out .25s ease forwards; }
 @keyframes intro-logo { from { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } to { opacity: 1; clip-path: inset(0 0 0 0); transform: translate(-50%, -50%); } }
 @keyframes intro-rule { to { transform: scaleX(1); } }
 @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-skip { to { opacity: 0; } }
 @media (prefers-color-scheme: dark) {
   html.intro #intro { background: #141a21; color: #5f6d7c; }
   .intro-plane--a { background: rgba(255, 255, 255, .045); }

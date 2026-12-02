@@ -43,11 +43,36 @@ To hide a post again, delete its file (or move it out of `_posts`).
 Edit `_data/taiweian.yml` (at the top of the repo): `name`, `full_name`, `bio`, and the
 links shown at the top right of the homepage. Each link has only a `title` and a `url`.
 
-## Change the homepage chapters (the flowchart)
+## Change the flowchart (the homepage)
 
-Everything on the chart is in `_data/taiweian_flow.yml`. The comment at the top of that
-file lists every field a node can have. To add a node, copy one that looks like what you
-want, give it a new `id`, and set `from` to the id of the node it should come after.
+Visitors switch between two views at the top left: 大图 (one big map, the default) and 分章
+(five chapters, 00 to 04). Both show the same content, so you only edit it once. The page
+remembers each visitor's choice.
+
+Everything is one list of nodes in `_data/taiweian_flow.yml`. The comment at the
+top of that file lists every field a node can have. To add a node, copy one that looks like
+what you want, give it a new `id`, and set `from` to the id of the node it should come after.
+
+The text a visitor reads after clicking a node: `text` (one line), `what` ("What it is") and
+`did` ("What we did"). To link straight to a node, use `www.antece.com/taiweian/#its-id`.
+
+The `chapters:` list at the top of the file names the chapters and says which node each one
+starts at (`head`). Those names are also the branch names on the map. A node with
+`only: "chapters"` is left out of the map (the Prologue chapter's menu works this way).
+
+### Password-locked nodes
+
+A node with `kind: "lock"` shows a red padlock and `[...]`. Its title, text and links are
+encrypted, so they cannot be read from the page source without the password. One password
+opens all of them; it is remembered until the browser tab is closed.
+
+To change what a lock node opens, or the password: open `taiweian/_locktool.html` on your
+computer (it is never published), type the password and the `salt` from the top of
+`_data/taiweian_flow.yml`, edit the JSON, press **Seal**, and paste the result into the
+node's `sealed:` line. If you change the password or the salt, seal every lock node again.
+
+Keep in mind: anyone who knows the password can read the locked text, and people can share
+it. The lock keeps things out of casual view and out of search engines; it is not a vault.
 
 Pictures for the chart go in `taiweian/img/pf/`:
 

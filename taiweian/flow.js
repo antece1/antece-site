@@ -1,13 +1,33 @@
-/* Chapter flowchart for www.antece.com/taiweian/
-   The chapters and nodes come from _data/taiweian_flow.yml (inlined into the page as JSON). */
+/* The portfolio flowchart on www.antece.com/taiweian/: one tree, read from left to right,
+   shown as one big map or as chapters (the visitor switches between the two).
+   The nodes come from _data/taiweian_flow.yml (inlined into the page as JSON). */
 (function () {
   'use strict';
 
   var data = JSON.parse(document.getElementById('flow-data').textContent);
-  var chapters = data.chapters || [];
+  var allNodes = (data.nodes || []).filter(function (n) { return n && n.id; });
+  var rawById = Object.create(null), chapterById = Object.create(null), chapterByHead = Object.create(null);
+  allNodes.forEach(function (n) { rawById[n.id] = n; });
+  var chapters = (data.chapters || []).filter(function (c) { return c && c.id && rawById[c.head]; });
+  chapters.forEach(function (c) { chapterById[c.id] = c; chapterByHead[c.head] = c; });
+  // the chapter a node belongs to: the one that starts at the nearest chapter head above it
+  function chapterOf(raw) {
+    for (var i = 0; raw && i < 60; i++) {
+      if (chapterByHead[raw.id]) return chapterByHead[raw.id];
+      raw = rawById[[].concat(raw.from || [])[0]];
+    }
+    return null;
+  }
+  // A chart is what is drawn at one time: the whole map, or one chapter.
+  var map = { id: '(map)', nodes: allNodes.filter(function (n) { return n.only !== 'chapters'; }) };
+  chapters.forEach(function (c) {
+    c.nodes = allNodes.filter(function (n) { return chapterOf(n) === c; }).map(function (n) {
+      return n.id === c.head ? Object.assign({}, n, { kind: 'start', from: [] }) : n;
+    });
+  });
   var IMG = '/taiweian/img/pf/';
   var FULL = IMG + 'full/';  // original photos (<name>.jpg); IMG has lighter .webp copies
-  var STORE = 'taiweian-flow-visited';
+  var STORE = 'taiweian-flow-visited', VIEW_STORE = 'taiweian-flow-view';
 
   // Node sizes. h and a (the height where lines attach) are derived below.
   var SIZES = {
@@ -15,7 +35,8 @@
     scene: { w: 196, thumb: 98, label: 25, sub: 17, chev: 0 },
     end: { w: 192, thumb: 96, label: 25, sub: 17, chev: 0 },
     step: { w: 164, thumb: 0, label: 25, sub: 17, chev: 0 },
-    link: { w: 164, thumb: 0, label: 25, sub: 17, chev: 0 }
+    link: { w: 164, thumb: 0, label: 25, sub: 17, chev: 0 },
+    lock: { w: 164, thumb: 0, label: 25, sub: 17, chev: 0 }
   };
   Object.keys(SIZES).forEach(function (k) {
     var s = SIZES[k];
@@ -23,7 +44,18 @@
     s.a = s.chev + s.thumb + s.label / 2;
   });
   var GAP_X = 96, GAP_Y = 22;
+  // A faceted double chevron pointing down at a node: a pale layer over a solid two-tone one.
+  // The one under a node is the same drawing turned upside down (CSS).
+  var CHEV = '<svg class="chev chev--top" viewBox="0 0 64 30" focusable="false">' +
+    '<path class="chev-ghost" d="M0 0 32 13 64 0 64 7 32 20 0 7Z"/>' +
+    '<path class="chev-l" d="M0 10 32 23 32 30 0 17Z"/>' +
+    '<path class="chev-r" d="M64 10 32 23 32 30 64 17Z"/>' +
+    '<path class="chev-shine" d="M64 10 46 17.3 64 13.6Z"/>' +
+    '</svg>';
+  var DECO = CHEV + CHEV.replace('chev--top', 'chev--bottom') +
+    '<i class="deco-bar deco-bar--top"></i><i class="deco-bar deco-bar--bottom"></i>';
   var PAD = { l: 70, t: 200, r: 340, b: 150 };
+  var TAG_H = 46;  // map only: room above a branch's first node for its name
 
   var $ = function (id) { return document.getElementById(id); };
   var viewport = $('viewport'), sizer = $('sizer'), canvas = $('canvas');
@@ -32,16 +64,36 @@
 
   // ---------- Visited state ----------
   var visited;
-  try { visited = new Set(JSON.parse(localStorage.getItem(STORE) || '[]')); } catch (e) { visited = new Set(); }
+  try {
+    // older visits were saved as "chapter/node"; now only the node id is kept
+    visited = new Set(JSON.parse(localStorage.getItem(STORE) || '[]').map(function (k) {
+      return k === 'prologue/antece' ? 'antece-site' : String(k).split('/').pop();
+    }));
+  } catch (e) { visited = new Set(); }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(Array.from(visited))); } catch (e) { /* private mode */ } }
-  function key(ch, n) { return ch.id + '/' + n.id; }
-  function isVisited(ch, n) { return visited.has(key(ch, n)); }
+  function isVisited(n) { return visited.has(n.id); }
+  // a lock node shows [...] until it is unlocked
+  function titleOf(n) { return n.kind === 'lock' && !n.open ? '[...]' : (n.title || ''); }
 
-  var current = null;      // current chapter
+  // ---------- View: 'map' or 'chapters' ----------
+  var view = 'map';
+  try { if (localStorage.getItem(VIEW_STORE) === 'chapters' && chapters.length) view = 'chapters'; } catch (e) { /* private mode */ }
+
+  var current = null;      // the chart on screen
+  var lastChapter = chapters[0] || null;  // where the chapter view was left
   var currentNode = null;  // node open in the panel
   var zoom = 1;
+  var hud = document.querySelector('.hud-title');
   var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var layouts = {};
+  // what the password opened, by node id; a chart's copy of the node takes it over
+  var opened = {};
+  function unlock(n) {
+    var p = opened[n.id];
+    if (!p) return;
+    ['title', 'sub', 'text', 'what', 'did', 'did_label', 'points', 'links'].forEach(function (k) { if (p[k] != null) n[k] = p[k]; });
+    n.open = true;
+  }
 
   // ---------- Layout: a left-to-right tree ----------
   function layout(ch) {
@@ -51,9 +103,17 @@
       n.from = [].concat(raw.from || []);
       n.kids = [];
       n.S = SIZES[raw.kind] || SIZES.step;
+      // what the panel and the top-left corner call the part this node is in
+      n.home = ch === map ? chapterOf(raw) : ch;
+      n.tag = null;
+      if (ch === map) {
+        if (n.home && !rawById[n.home.head].from) n.home = null;  // the first node stands for the whole map
+        n.tag = chapterByHead[n.id] && n.home;  // the branch name drawn above the node
+      }
+      unlock(n);
       return n;
     });
-    var byId = {};
+    var byId = Object.create(null);
     nodes.forEach(function (n) { byId[n.id] = n; n.hangs = []; });
     nodes.forEach(function (n) { var p = byId[n.from[0]]; if (p) { n.parent = p; } });
     // A node where branches meet hangs from the node where those branches split,
@@ -100,7 +160,7 @@
       var kids = stack(n.kids), hangs = stack(n.hangs);
       n.rel = kids.rel;
       n.hangRel = hangs.rel;
-      n.up = Math.max(n.S.a, kids.up, hangs.up);
+      n.up = Math.max(n.S.a + (n.tag ? TAG_H : 0), kids.up, hangs.up);
       n.dn = Math.max(n.S.h - n.S.a, kids.dn, hangs.dn);
     }
     function place(n, ay) {
@@ -202,14 +262,12 @@
     e.style.top = n.y + 'px';
     e.style.width = n.S.w + 'px';
     e.style.setProperty('--d', n.depth);
-    e.setAttribute('aria-label', n.title + (n.sub ? ', ' + n.sub : '') + (isLink && isExternal(n.url) ? ' (opens in a new tab)' : ''));
+    var locked = n.kind === 'lock' && !n.open;
+    e.setAttribute('aria-label', locked ? 'Locked, password required' :
+      titleOf(n) + (n.sub ? ', ' + n.sub : '') + (isLink && isExternal(n.url) ? ' (opens in a new tab)' : ''));
+    if (n.kind === 'lock') e.classList.toggle('is-locked', locked);
 
-    if (n.S.chev) {
-      e.style.padding = n.S.chev + 'px 0';
-      var top = el('span', 'chev chev--top');
-      top.style.height = n.S.chev + 'px';
-      e.appendChild(top);
-    }
+    if (n.S.chev) e.style.padding = n.S.chev + 'px 0';
     if (n.S.thumb) {
       var t = el('span', 'node-thumb');
       t.style.height = n.S.thumb + 'px';
@@ -229,24 +287,30 @@
     var label = el('span', 'node-label');
     label.style.height = n.S.label + 'px';
     if (n.kind === 'end') label.appendChild(el('span', n.goto ? 'node-ico node-ico--goto' : 'node-ico'));
-    label.appendChild(el('span', 'node-title', n.title));
+    if (n.kind === 'lock') label.appendChild(el('span', 'node-lock'));
+    label.appendChild(el('span', 'node-title', titleOf(n)));
     if (isLink) label.appendChild(el('span', 'node-ext', isExternal(n.url) ? '↗' : '→'));
     e.appendChild(label);
-    var sub = el('span', 'node-sub', n.sub || '');
+    var sub = el('span', 'node-sub', locked ? '需要密码 · Password' : (n.sub || ''));
     sub.style.height = n.S.sub + 'px';
     e.appendChild(sub);
-    if (n.S.chev) { var bottom = el('span', 'chev chev--bottom'); bottom.style.height = n.S.chev + 'px'; e.appendChild(bottom); }
+    // chevrons and bracket bars, shown on hover / focus / when open (always on the first node)
+    var deco = el('span', 'node-deco');
+    deco.setAttribute('aria-hidden', 'true');
+    if (n.S.chev) { deco.style.top = n.S.chev + 'px'; deco.style.bottom = n.S.chev + 'px'; }
+    deco.innerHTML = DECO;
+    e.appendChild(deco);
     return e;
   }
 
-  function render(ch, index) {
+  function render(ch) {
     var L = layout(ch);
     canvas.style.width = L.W + 'px';
     canvas.style.height = L.H + 'px';
 
     shapesSvg.setAttribute('width', L.W);
     shapesSvg.setAttribute('height', L.H);
-    shapesSvg.innerHTML = shapes(L.W, L.H, 7919 * (index + 3));
+    shapesSvg.innerHTML = shapes(L.W, L.H, 7919 * (Math.max(0, chapters.indexOf(ch)) + 3));
 
     edgesSvg.setAttribute('width', L.W);
     edgesSvg.setAttribute('height', L.H);
@@ -269,6 +333,16 @@
       box.appendChild(el('span', null, g.label));
       groupsLayer.appendChild(box);
     });
+    // on the map: the branch names, above each branch's first node
+    L.nodes.forEach(function (n) {
+      if (!n.tag) return;
+      var tag = el('div', 'section-tag');
+      tag.style.left = n.x + 'px';
+      tag.style.top = (n.y - TAG_H) + 'px';
+      tag.appendChild(el('b', null, n.tag.title));
+      if (n.tag.zh) tag.appendChild(el('span', null, n.tag.zh));
+      groupsLayer.appendChild(tag);
+    });
 
     nodesLayer.textContent = '';
     L.nodes.forEach(function (n) { nodesLayer.appendChild(nodeEl(n)); });
@@ -283,47 +357,54 @@
     var L = layout(current);
     nodesLayer.querySelectorAll('.node').forEach(function (e) {
       var n = L.byId[e.dataset.id];
-      e.classList.toggle('is-visited', isVisited(current, n));
+      e.classList.toggle('is-visited', isVisited(n));
       e.classList.toggle('is-current', !!currentNode && currentNode.id === n.id && !panel.hidden);
     });
     edgesSvg.querySelectorAll('[data-e]').forEach(function (e) {
       var edge = L.edges[+e.getAttribute('data-e')];
-      e.classList.toggle('on', isVisited(current, edge.p) && isVisited(current, edge.c));
+      e.classList.toggle('on', isVisited(edge.p) && isVisited(edge.c));
     });
     $('pct').textContent = pct(current) + '%';
-    document.querySelectorAll('.ch-btn').forEach(function (b) {
-      var ch = chapters[+b.dataset.i];
-      b.classList.toggle('is-active', ch === current);
-      b.setAttribute('aria-current', ch === current ? 'true' : 'false');
-      b.querySelector('i span').style.width = pct(ch) + '%';
+    $('chapters').querySelectorAll('.ch-btn').forEach(function (b, i) {
+      var active = chapters[i] === current;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-current', active ? 'true' : 'false');
+      b.querySelector('i span').style.width = pct(chapters[i]) + '%';
     });
   }
 
   function pct(ch) {
-    var count = ch.nodes.filter(function (n) { return isVisited(ch, n); }).length;
+    var count = ch.nodes.filter(isVisited).length;
     return Math.round((count / Math.max(ch.nodes.length, 1)) * 100);
   }
 
   function visit(n) {
-    visited.add(key(current, n));
+    visited.add(n.id);
     save();
     refresh();
   }
 
   // ---------- Zoom and scrolling ----------
-  // A chapter smaller than the screen is centred (offX / offY); bigger ones scroll.
+  // A chart smaller than the screen is centred (offX / offY); a bigger one scrolls.
   var offX = 0, offY = 0;
+  var MIN_ZOOM = 0.2;  // low enough for "fit" to show the whole map
   function applyZoom(z) {
     var L = layout(current), vw = viewport.clientWidth, vh = viewport.clientHeight;
     zoom = z;
     offX = Math.max(0, (vw - L.W * z) / 2);
-    offY = Math.max(0, (vh - L.H * z) / 2);
+    var gapY = vh - L.H * z;
+    if (gapY <= 0) offY = 0;
+    // a map shorter than the screen starts just under the title in the top-left corner
+    else if (current === map) offY = Math.min(gapY, Math.max(0, band().top - (L.top - 2 * TAG_H) * z));
+    else offY = gapY / 2;
     canvas.style.transform = 'translate(' + offX + 'px,' + offY + 'px) scale(' + z + ')';
+    canvas.style.setProperty('--z', z);
     sizer.style.width = (Math.max(L.W * z, vw) + panelW()) + 'px';
     sizer.style.height = Math.max(L.H * z, vh) + 'px';
   }
   function setZoom(z, cx, cy) {
-    z = Math.min(1.4, Math.max(0.35, z));
+    stopFlight();
+    z = Math.min(1.4, Math.max(MIN_ZOOM, z));
     if (cx == null) { cx = viewport.clientWidth / 2; cy = viewport.clientHeight / 2; }
     var wx = (viewport.scrollLeft + cx - offX) / zoom, wy = (viewport.scrollTop + cy - offY) / zoom;
     applyZoom(z);
@@ -334,68 +415,132 @@
     var L = layout(current);
     return Math.min(viewport.clientWidth / L.W, viewport.clientHeight / L.H);
   }
-  // the free band between the title (top) and the chapter tabs (bottom)
+  function narrow() { return viewport.clientWidth < 760; }
+  // the free band between the title (top left) and the buttons (bottom)
   function band() {
-    var vh = viewport.clientHeight;
-    return viewport.clientWidth < 760 ? { top: 110, bottom: vh - 90 } : { top: 140, bottom: vh - 90 };
+    return { top: hud.getBoundingClientRect().bottom + 8, bottom: viewport.clientHeight - (current === map ? 70 : 90) };
   }
-  function defaultZoom() {
-    var L = layout(current), b = band();
-    if (viewport.clientWidth < 760) return 0.78;
-    return Math.min(1, Math.max(0.75, (b.bottom - b.top) / (L.bottom - L.top)));
+  // The opening view. Map: the first node and every branch, with the branch names.
+  // Chapter: from its first node, at a readable size.
+  var homeAt = null;
+  function showHome() {
+    stopFlight();
+    var L = layout(current), b = band(), whole = current === map;
+    var top = L.top - (whole ? 2 * TAG_H : 0), bottom = L.bottom;  // branch names can grow up to twice their height
+    var z = (b.bottom - b.top) / (bottom - top);
+    if (whole) z = Math.min(0.8, Math.max(narrow() ? MIN_ZOOM : 0.22, z));
+    else z = narrow() ? 0.78 : Math.min(1, Math.max(0.75, z));
+    applyZoom(z);
+    viewport.scrollLeft = 0;
+    viewport.scrollTop = Math.max(0, offY + ((top + bottom) / 2) * z - (b.top + b.bottom) / 2);
+    homeAt = { z: z, x: viewport.scrollLeft, y: viewport.scrollTop };
+  }
+  // still where showHome() put us? (the window may have grown since, which limits scrolling)
+  function atHome() {
+    return panel.hidden && homeAt && zoom === homeAt.z &&
+      Math.abs(viewport.scrollLeft - Math.min(homeAt.x, viewport.scrollWidth - viewport.clientWidth)) < 3 &&
+      Math.abs(viewport.scrollTop - Math.min(homeAt.y, viewport.scrollHeight - viewport.clientHeight)) < 3;
+  }
+  // Glide to a node and zoom to z at the same time (used when a node is opened from far out).
+  var flight = 0;
+  function stopFlight() { cancelAnimationFrame(flight); }
+  function flyTo(n, z, smooth) {
+    stopFlight();
+    var vh = viewport.clientHeight, cx = (viewport.clientWidth - panelW()) / 2, cy = vh / 2;
+    var from = { z: zoom, x: (viewport.scrollLeft + cx - offX) / zoom, y: (viewport.scrollTop + cy - offY) / zoom };
+    var to = { z: z, x: n.x + n.S.w / 2, y: n.ay };
+    function at(t) {
+      var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2;
+      var zz = from.z + (to.z - from.z) * e;
+      applyZoom(zz);
+      viewport.scrollLeft = offX + (from.x + (to.x - from.x) * e) * zz - cx;
+      viewport.scrollTop = offY + (from.y + (to.y - from.y) * e) * zz - cy;
+    }
+    if (!smooth) { at(1); return; }
+    var t0 = null;
+    flight = requestAnimationFrame(function step(ts) {
+      if (t0 === null) t0 = ts;
+      var t = Math.min(1, (ts - t0) / 560);
+      at(t);
+      if (t < 1) flight = requestAnimationFrame(step);
+    });
   }
   // the part of the screen the open panel covers
   function panelW() {
     return panel.hidden ? 0 : Math.min(panel.offsetWidth, viewport.clientWidth * 0.6);
   }
   function scrollToNode(n, smooth) {
+    stopFlight();
     var targetX = (viewport.clientWidth - panelW()) / 2;
     var left = offX + (n.x + n.S.w / 2) * zoom - targetX;
     var top = offY + n.ay * zoom - viewport.clientHeight / 2;
     viewport.scrollTo({ left: Math.max(0, left), top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
   }
 
-  // ---------- Chapters ----------
-  function buildChapterNav() {
-    var nav = $('chapters');
-    chapters.forEach(function (ch, i) {
-      var b = el('button', 'ch-btn');
-      b.type = 'button';
-      b.dataset.i = i;
-      b.appendChild(el('small', null, pad2(i) + ' · ' + (ch.zh || '')));
-      b.appendChild(el('b', null, ch.title));
-      var bar = el('i');
-      bar.appendChild(el('span'));
-      b.appendChild(bar);
-      b.addEventListener('click', function () { openChapter(ch.id); });
-      nav.appendChild(b);
-    });
-  }
+  // ---------- Charts: the map and the chapters ----------
+  var NAME = document.querySelector('.hud-name').textContent;
   function pad2(i) { return (i < 10 ? '0' : '') + i; }
+  // top-left corner: the chapter on screen, or on the map the branch of the open node
+  function showTitle(n) {
+    var ch = current === map ? n && n.home : current;
+    $('chapterTitle').textContent = ch ? ch.title : 'Portfolio';
+    $('chapterNo').textContent = !ch ? '全图 · THE WHOLE MAP' :
+      current === map ? (ch.zh ? ch.zh + ' · ' : '') + ch.title.toUpperCase() :
+        'CHAPTER ' + pad2(chapters.indexOf(ch)) + (ch.zh ? ' · ' + ch.zh : '');
+    document.title = (ch ? ch.title + ' · ' : '') + NAME;
+  }
 
-  function openChapter(id, nodeId) {
-    var index = chapters.findIndex(function (c) { return c.id === id; });
-    if (index < 0) index = 0;
-    var ch = chapters[index];
+  // Draw a chart (the map or a chapter) and, if given, open one of its nodes.
+  function show(ch, nodeId) {
     var L = layout(ch);
+    var target = nodeId && L.byId[nodeId];
+    if (target && chapterById[target.goto]) { show(chapterById[target.goto]); return; }
     closePanel(true);
     current = ch;
-    var start = L.nodes.filter(function (n) { return n.kind === 'start'; })[0] || L.nodes[0];
-    visited.add(key(ch, start));
+    if (ch !== map) lastChapter = ch;
+    var root = L.nodes.filter(function (n) { return n.kind === 'start'; })[0] || L.nodes[0];
+    if (!root) return;
+    visited.add(root.id);
     save();
-    render(ch, index);
-    applyZoom(defaultZoom());
-    var b = band();
-    viewport.scrollLeft = 0;
-    viewport.scrollTop = Math.max(0, offY + ((L.top + L.bottom) / 2) * zoom - (b.top + b.bottom) / 2);
-    $('chapterTitle').textContent = ch.title;
-    $('chapterNo').textContent = 'CHAPTER ' + pad2(index) + ' · ' + (ch.zh || '');
-    document.title = ch.title + ' · ' + document.querySelector('.hud-name').textContent;
+    showTitle(null);
+    render(ch);
+    showHome();
     refresh();
-    var target = nodeId && L.byId[nodeId];
-    if (target && target.kind !== 'link') openNode(target);
-    else setHash(ch.id);
+    // keep the active tab in sight where the row of tabs scrolls (phones)
+    var tab = ch !== map && $('chapters').querySelector('.is-active');
+    if (tab) $('chapters').scrollLeft = tab.offsetLeft - ($('chapters').clientWidth - tab.offsetWidth) / 2;
+    if (target && target.kind !== 'link') openNode(target, true);
+    else setHash(homeHash());
   }
+
+  // ---------- The view switch and the chapter tabs ----------
+  var viewBtns = document.querySelectorAll('.hud-view button');
+  function applyView() {
+    document.body.classList.toggle('view-chapters', view === 'chapters');
+    $('chapters').hidden = view !== 'chapters';
+    viewBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false'); });
+  }
+  function setView(v) {
+    if (v === view) return;
+    view = v;
+    try { localStorage.setItem(VIEW_STORE, v); } catch (e) { /* private mode */ }
+    applyView();
+    // an open node stays open in the other view
+    var open = !panel.hidden && currentNode ? currentNode.id : '';
+    if (v === 'map') show(map, open);
+    else show((open && chapterOf(rawById[open])) || lastChapter, open);
+  }
+  chapters.forEach(function (ch, i) {
+    var b = el('button', 'ch-btn');
+    b.type = 'button';
+    b.appendChild(el('small', null, pad2(i) + (ch.zh ? ' · ' + ch.zh : '')));
+    b.appendChild(el('b', null, ch.title));
+    var bar = el('i');
+    bar.appendChild(el('span'));
+    b.appendChild(bar);
+    b.addEventListener('click', function () { show(ch); });
+    $('chapters').appendChild(b);
+  });
 
   // ---------- Nodes: open, panel ----------
   function kidsOf(n) {
@@ -408,30 +553,49 @@
 
   function activate(n) {
     visit(n);
-    if (n.goto) {
-      var hadFocus = panel.contains(document.activeElement);
-      openChapter(n.goto);
-      var start = nodesLayer.querySelector('.node--start');
-      if (start && (hadFocus || document.activeElement === document.body)) start.focus({ preventScroll: true });
+    if (chapterById[n.goto]) {
+      var hadFocus = panel.contains(document.activeElement) || nodesLayer.contains(document.activeElement);
+      show(chapterById[n.goto]);
+      var first = nodesLayer.querySelector('.node--start');
+      if (first && hadFocus) first.focus({ preventScroll: true });
       return;
     }
     openNode(n);
   }
 
-  function openNode(n) {
+  function openNode(n, instant) {
     var hadFocus = !panel.hidden && panel.contains(document.activeElement);
     currentNode = n;
-    visited.add(key(current, n));
+    visited.add(n.id);
     save();
-    $('panelKicker').textContent = current.title + (n.group ? ' · ' + n.group : '');
-    $('panelTitle').textContent = n.title;
-    $('panelSub').textContent = n.sub || '';
-    $('panelText').textContent = n.text || '';
+    var locked = n.kind === 'lock' && !n.open;
+    $('panelKicker').textContent = (n.home ? n.home.title : 'Portfolio') + (n.group ? ' · ' + n.group : '');
+    $('panelTitle').textContent = titleOf(n);
+    $('panelSub').textContent = locked ? '需要密码 · Password required' : (n.sub || '');
+    $('panelText').textContent = locked ? '' : (n.text || '');
+    showTitle(n);
+
+    // the password form, for a locked node
+    var lockForm = $('panelLock');
+    lockForm.hidden = !locked;
+    $('lockMsg').textContent = '';
+    lockForm.classList.remove('is-wrong');
+
+    // what it is / what we did
+    var about = $('panelAbout');
+    about.textContent = '';
+    [['what', '是什么 · What it is'], ['did', n.did_label || '做了什么 · What we did']].forEach(function (f) {
+      if (!n[f[0]]) return;
+      var block = el('section');
+      block.appendChild(el('h3', null, f[1]));
+      block.appendChild(el('p', null, n[f[0]]));
+      about.appendChild(block);
+    });
 
     var photos = (n.photos || []).slice();
     var hero = $('panelHero'), heroImg = hero.querySelector('img');
     hero.hidden = !(photos.length || n.thumb);
-    heroImg.alt = n.title;
+    heroImg.alt = titleOf(n);
     if (photos.length) showPhoto(heroImg, photos[0]);
     else if (n.thumb) { heroImg.dataset.want = ''; heroImg.src = IMG + n.thumb + '-t.webp'; }
     else { heroImg.dataset.want = ''; heroImg.removeAttribute('src'); }
@@ -487,17 +651,21 @@
     panel.hidden = false;
     requestAnimationFrame(function () { panel.classList.add('is-open'); });
     panel.querySelector('.panel-scroll').scrollTop = 0;
-    if (wasHidden || (hadFocus && !panel.contains(document.activeElement))) $('panelClose').focus({ preventScroll: true });
+    if (locked) $('lockInput').focus({ preventScroll: true });
+    else if (wasHidden || (hadFocus && !panel.contains(document.activeElement))) $('panelClose').focus({ preventScroll: true });
     if (wasHidden) applyZoom(zoom);
     refresh();
-    scrollToNode(n, !(reduceMotion && reduceMotion.matches));
-    setHash(current.id + '/' + n.id);
+    var smooth = !instant && !(reduceMotion && reduceMotion.matches);
+    // from far out, zoom in to a readable size on the way
+    if (zoom < 0.7) flyTo(n, narrow() ? 0.75 : 0.85, smooth);
+    else scrollToNode(n, smooth);
+    setHash(current === map ? n.id : current.id + '/' + n.id);
   }
 
   function navButton(n, isBack) {
-    var b = el('button', isBack ? 'is-back' : '', n.title + (n.kind === 'link' && isExternal(n.url) ? ' ↗' : ''));
+    var b = el('button', isBack ? 'is-back' : '', titleOf(n) + (n.kind === 'link' && isExternal(n.url) ? ' ↗' : ''));
     b.type = 'button';
-    b.classList.toggle('is-visited', isVisited(current, n));
+    b.classList.toggle('is-visited', isVisited(n));
     b.addEventListener('click', function () {
       if (n.kind === 'link') {
         visit(n);
@@ -520,7 +688,8 @@
     if (quick) done(); else closeTimer = setTimeout(done, 380);
     currentNode = null;
     if (!quick) {
-      setHash(current.id);
+      setHash(homeHash());
+      showTitle(null);
       if (returnTo) returnTo.focus({ preventScroll: true });
     }
   }
@@ -603,19 +772,26 @@
     if (box.opener && document.contains(box.opener)) box.opener.focus({ preventScroll: true });
   }
 
-  // ---------- Address (#chapter/node) ----------
+  // ---------- Address: #node on the map, #chapter or #chapter/node in the chapter view ----------
   var settingHash = false;
   function setHash(h) {
     if (location.hash.slice(1) === h) return;
     settingHash = true;
-    history.replaceState(null, '', '#' + h);
+    history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
     settingHash = false;
   }
+  function homeHash() { return current === map ? '' : current.id; }
+  // Which chart and node the address means. Either view understands both kinds of address.
   function fromHash() {
     var raw = location.hash.slice(1);
     try { raw = decodeURIComponent(raw); } catch (e) { raw = ''; }
     var parts = raw.split('/');
-    return { ch: parts[0] || (chapters[0] && chapters[0].id), node: parts[1] };
+    var ch = chapterById[parts[0]];
+    var id = parts[1] || (ch ? '' : parts[0]);
+    var node = rawById[id];
+    if (view === 'chapters') return { chart: (node && chapterOf(node)) || ch || chapters[0], node: node ? id : '' };
+    if (!node && ch && rawById[ch.head].from) id = ch.head;  // a chapter's address opens its first node
+    return { chart: map, node: id };
   }
 
   // ---------- Events ----------
@@ -623,6 +799,7 @@
     var t = e.target.closest('.node');
     if (!t) return;
     var n = layout(current).byId[t.dataset.id];
+    if (!n) return;
     if (n.kind === 'link') { visit(n); return; }  // the link opens normally
     e.preventDefault();
     activate(n);
@@ -631,6 +808,7 @@
   // drag to pan (mouse); touch screens scroll natively
   var drag = null, suppressClick = false;
   viewport.addEventListener('pointerdown', function (e) {
+    stopFlight();
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     drag = { x: e.clientX, y: e.clientY, sl: viewport.scrollLeft, st: viewport.scrollTop, moved: false };
   });
@@ -650,6 +828,7 @@
   }, true);
 
   viewport.addEventListener('wheel', function (e) {
+    stopFlight();
     if (e.ctrlKey) {
       e.preventDefault();
       var r = viewport.getBoundingClientRect();
@@ -666,12 +845,15 @@
 
   $('zoomIn').addEventListener('click', function () { setZoom(zoom * 1.2); });
   $('zoomOut').addEventListener('click', function () { setZoom(zoom / 1.2); });
-  $('zoomFit').addEventListener('click', function () { applyZoom(Math.max(0.35, fitZoom())); viewport.scrollTo({ left: 0, top: 0 }); });
+  $('zoomFit').addEventListener('click', function () { stopFlight(); applyZoom(Math.max(MIN_ZOOM, fitZoom())); viewport.scrollTo({ left: 0, top: 0 }); });
+  viewBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setView(b.dataset.view); b.focus({ preventScroll: true }); });
+  });
   var resizeTimer;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
-      if (current) setZoom(zoom);
+      if (atHome()) showHome(); else setZoom(zoom);
       if (!$('lightbox').hidden) sizeLightbox();
     }, 120);
   });
@@ -679,7 +861,7 @@
     if (!window.confirm('Reset your progress? · 重置进度？')) return;
     visited = new Set();
     save();
-    openChapter(current.id);
+    show(current);
   });
 
   $('panelClose').addEventListener('click', function () { closePanel(false); });
@@ -726,14 +908,94 @@
 
   window.addEventListener('hashchange', function () {
     if (settingHash) return;
-    var h = fromHash();
-    if (!current || h.ch !== current.id) openChapter(h.ch, h.node);
-    else if (h.node && layout(current).byId[h.node]) openNode(layout(current).byId[h.node]);
+    var to = fromHash(), n = to.chart === current ? layout(current).byId[to.node] : null;
+    if (to.chart !== current || (n && n.goto)) show(to.chart, to.node);
+    else if (n && n.kind !== 'link') openNode(n);
     else closePanel(false);
   });
 
+  // ---------- Password lock ----------
+  // A lock node carries its title, text and links encrypted (AES-GCM; the key comes from the
+  // password through PBKDF2). The right password decrypts them here in the browser, and the
+  // key is kept until the browser tab is closed. Nothing readable is in the page without it.
+  var LOCK = data.lock || {}, LOCK_STORE = 'taiweian-lock';
+  var subtle = window.crypto && window.crypto.subtle;
+  function fromB64(s) {
+    var b = atob(s), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  function toB64(buf) {
+    var a = new Uint8Array(buf), s = '';
+    for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
+    return btoa(s);
+  }
+  var lockNodes = allNodes.filter(function (n) { return n.kind === 'lock' && n.sealed; });
+  function deriveKey(password) {
+    return subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(LOCK.salt), iterations: LOCK.iterations || 600000, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+    });
+  }
+  function openSealed(key, sealed) {
+    var raw = fromB64(sealed);
+    return subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12)).then(function (plain) {
+      return JSON.parse(new TextDecoder().decode(plain));
+    });
+  }
+  // Decrypt every lock node with this key. A wrong key rejects and changes nothing.
+  function unlockWith(key) {
+    return Promise.all(lockNodes.map(function (n) { return openSealed(key, n.sealed); })).then(function (payloads) {
+      lockNodes.forEach(function (n, i) { opened[n.id] = payloads[i] || {}; });
+      // charts laid out so far; layout() takes care of the others
+      Object.keys(layouts).forEach(function (k) { layouts[k].nodes.forEach(unlock); });
+      layout(current).nodes.forEach(function (n) {
+        var old = n.open && nodesLayer.querySelector('[data-id="' + n.id + '"]');
+        if (old) old.parentNode.replaceChild(nodeEl(n), old);
+      });
+      refresh();
+      return key;
+    });
+  }
+  function tryPassword(password) {
+    return deriveKey(password).then(unlockWith).then(function (key) {
+      return subtle.exportKey('raw', key).then(function (raw) {
+        try { sessionStorage.setItem(LOCK_STORE, toB64(raw)); } catch (e) { /* private mode: ask again next time */ }
+      });
+    });
+  }
+  function restoreLock() {
+    if (!subtle || !LOCK.salt || !lockNodes.length) return;
+    var saved = null;
+    try { saved = sessionStorage.getItem(LOCK_STORE); } catch (e) { /* no storage */ }
+    if (!saved) return;
+    subtle.importKey('raw', fromB64(saved), 'AES-GCM', false, ['decrypt']).then(unlockWith).then(function () {
+      if (currentNode && currentNode.kind === 'lock' && !panel.hidden) openNode(currentNode);
+    }).catch(function () { try { sessionStorage.removeItem(LOCK_STORE); } catch (e) { /* ignore */ } });
+  }
+  $('panelLock').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var form = this, input = $('lockInput'), msg = $('lockMsg'), btn = form.querySelector('button'), n = currentNode;
+    form.classList.remove('is-wrong');
+    if (!subtle) { msg.textContent = '此浏览器无法解锁 · This browser cannot unlock it (needs HTTPS)'; return; }
+    if (!input.value) { input.focus(); return; }
+    msg.textContent = '解锁中… · Unlocking…';
+    btn.disabled = true;
+    tryPassword(input.value).then(function () {
+      input.value = '';
+      msg.textContent = '';
+      if (n && currentNode === n) { openNode(n); $('panelClose').focus({ preventScroll: true }); }
+    }).catch(function () {
+      msg.textContent = '密码不对 · Wrong password';
+      void form.offsetWidth;
+      form.classList.add('is-wrong');
+      input.select();
+    }).then(function () { btn.disabled = false; });
+  });
+
   // ---------- Start ----------
-  buildChapterNav();
-  var h = fromHash();
-  openChapter(h.ch, h.node);
+  applyView();
+  var at = fromHash();
+  show(at.chart, at.node);
+  restoreLock();
 })();

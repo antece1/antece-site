@@ -2,7 +2,7 @@
 layout: taiweian-flow
 ---
 {% assign me = site.data.taiweian %}
-<main class="flow-viewport" id="viewport" aria-label="Chapter flowchart">
+<main class="flow-viewport" id="viewport" aria-label="Portfolio">
   <div class="flow-sizer" id="sizer">
     <div class="flow-canvas" id="canvas">
       <svg class="flow-shapes" id="shapes" aria-hidden="true"></svg>
@@ -15,8 +15,14 @@ layout: taiweian-flow
 
 <header class="hud-title">
   <p class="hud-progress"><b id="pct">0%</b> 已探索 · explored</p>
-  <h1 id="chapterTitle">Prologue</h1>
-  <p class="hud-chapter" id="chapterNo">CHAPTER 00 · 序章</p>
+  <h1 id="chapterTitle">Portfolio</h1>
+  <div class="hud-row">
+    <div class="hud-view" role="group" aria-label="View · 显示方式">
+      <button type="button" data-view="map" aria-pressed="true">大图<span> Map</span></button>
+      <button type="button" data-view="chapters" aria-pressed="false">分章<span> Chapters</span></button>
+    </div>
+    <p class="hud-chapter" id="chapterNo">全图 · THE WHOLE MAP</p>
+  </div>
 </header>
 
 <header class="hud-me">
@@ -26,7 +32,7 @@ layout: taiweian-flow
   </nav>
 </header>
 
-<nav class="hud-chapters" id="chapters" aria-label="Chapters"></nav>
+<nav class="hud-chapters" id="chapters" aria-label="Chapters" hidden></nav>
 
 <div class="hud-tools">
   <span class="hud-hint">拖动浏览 · drag to explore · 点击节点 · click a node</span>
@@ -46,7 +52,16 @@ layout: taiweian-flow
       <button type="button" class="panel-hero-img" id="panelHeroBtn" aria-label="Open the original photo"><img alt=""></button>
       <button type="button" class="panel-zoom" id="panelZoom">⤢ 放大原图 · Full size</button>
     </figure>
+    <form class="panel-lock" id="panelLock" hidden>
+      <p class="panel-lock-note"><span class="node-lock" aria-hidden="true"></span>这一项需要密码 · This item is password protected.</p>
+      <div class="panel-lock-row">
+        <input type="password" id="lockInput" autocomplete="current-password" aria-label="Password" placeholder="密码 · Password">
+        <button type="submit">解锁 · Unlock</button>
+      </div>
+      <p class="panel-lock-msg" id="lockMsg" role="status" aria-live="polite"></p>
+    </form>
     <p class="panel-text" id="panelText"></p>
+    <div class="panel-about" id="panelAbout"></div>
     <ul class="panel-points" id="panelPoints"></ul>
     <div class="panel-photos" id="panelPhotos"></div>
     <div class="panel-links" id="panelLinks"></div>
@@ -69,13 +84,10 @@ layout: taiweian-flow
 <noscript>
   <div class="noscript">
     <h1>{{ me.full_name }}</h1>
-    {% for ch in site.data.taiweian_flow.chapters %}
-    <h2>{{ ch.title }} · {{ ch.zh }}</h2>
     <ul>
-      {% for n in ch.nodes %}<li>{% if n.url %}<a href="{{ n.url }}">{{ n.title }}</a>{% else %}<b>{{ n.title }}</b>{% endif %}{% if n.text %}: {{ n.text }}{% endif %}</li>
+      {% for n in site.data.taiweian_flow.nodes %}{% if n.title and n.goto == nil and n.id != "pick" %}<li>{% for c in site.data.taiweian_flow.chapters %}{% if c.head == n.id %}<h2>{{ c.title }} · {{ c.zh }}</h2>{% endif %}{% endfor %}{% if n.url %}<a href="{{ n.url }}">{{ n.title }}</a>{% else %}<b>{{ n.title }}</b>{% endif %}{% if n.text %}: {{ n.text }}{% endif %}{% if n.what %} {{ n.what }}{% endif %}{% if n.did %} {{ n.did }}{% endif %}</li>{% endif %}
       {% endfor %}
     </ul>
-    {% endfor %}
   </div>
 </noscript>
 

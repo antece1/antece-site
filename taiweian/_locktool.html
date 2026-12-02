@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- Lock tool for the password-locked nodes on www.antece.com/taiweian/
+     The file name starts with "_", so GitHub Pages does not publish it.
+     Open it straight from your computer (double-click) in Chrome, Edge or Firefox. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock tool · taiweian</title>
+<style>
+  body { max-width: 760px; margin: 40px auto; padding: 0 20px; font: 15px/1.6 "Segoe UI", sans-serif; color: #1e252d; }
+  h1 { font-weight: 300; }
+  label { display: block; margin: 16px 0 4px; font-weight: 600; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; font: 14px Consolas, monospace; border: 1px solid #b9c3cd; }
+  textarea { min-height: 150px; }
+  button { margin-top: 14px; padding: 9px 18px; border: 0; background: #1a6fd1; color: #fff; font-weight: 600; cursor: pointer; }
+  .note { color: #56606b; font-size: 13.5px; }
+  pre { white-space: pre-wrap; word-break: break-all; background: #f1f4f7; padding: 12px; }
+</style>
+</head>
+<body>
+<h1>Lock tool</h1>
+<p class="note">Makes the <code>sealed:</code> value for a <code>kind: "lock"</code> node in <code>_data/taiweian_flow.yml</code>.
+Use the same password and the <code>salt</code> written under <code>lock:</code> in that file, so one password opens every lock node.
+Everything happens on this computer; nothing is sent anywhere.</p>
+
+<label for="pw">Password</label>
+<input id="pw" type="text" value="">
+<label for="salt">Salt (from <code>lock: salt:</code> in the .yml; leave empty to make a new one, then put the new one in the .yml and re-seal every lock node)</label>
+<input id="salt" type="text">
+<label for="iter">Iterations (from <code>lock: iterations:</code>)</label>
+<input id="iter" type="number" value="600000">
+<label for="payload">What appears after unlocking (JSON: title, sub, text, what, did, points, links)</label>
+<textarea id="payload">{
+  "title": "JOS Lab Manual",
+  "sub": "Physics 111B · PDF",
+  "text": "The UC Berkeley Physics 111B lab manual for the Josephson junction experiment (JOS). Shared for reference only.",
+  "links": [{ "label": "Open the manual", "url": "https://drive.google.com/file/d/..." }]
+}</textarea>
+<button id="go" type="button">Seal</button>
+<p class="note">Copy the line below into the node as <code>sealed: "..."</code>.</p>
+<pre id="out"></pre>
+
+<label for="test">Check: paste a sealed value to open it with the password and salt above</label>
+<input id="test" type="text">
+<button id="open" type="button">Open</button>
+<pre id="opened"></pre>
+
+<script>
+  var subtle = window.crypto && window.crypto.subtle;
+  function toB64(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function fromB64(s) { var b = atob(s.trim()), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function key(usage) {
+    var salt = document.getElementById('salt').value.trim();
+    if (!salt) { salt = toB64(crypto.getRandomValues(new Uint8Array(16))); document.getElementById('salt').value = salt; }
+    var iter = +document.getElementById('iter').value || 600000;
+    return subtle.importKey('raw', new TextEncoder().encode(document.getElementById('pw').value), 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) {
+        return subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(salt), iterations: iter, hash: 'SHA-256' }, base,
+          { name: 'AES-GCM', length: 256 }, false, [usage]);
+      });
+  }
+  document.getElementById('go').onclick = function () {
+    var out = document.getElementById('out');
+    if (!subtle) { out.textContent = 'This browser cannot encrypt here. Open the file in Chrome, Edge or Firefox.'; return; }
+    var text;
+    try { text = JSON.stringify(JSON.parse(document.getElementById('payload').value)); } catch (e) { out.textContent = 'The JSON is not valid: ' + e.message; return; }
+    out.textContent = 'Working…';
+    key('encrypt').then(function (k) {
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      return subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(text)).then(function (ct) {
+        var all = new Uint8Array(12 + ct.byteLength);
+        all.set(iv, 0); all.set(new Uint8Array(ct), 12);
+        out.textContent = 'sealed: "' + toB64(all) + '"';
+      });
+    }).catch(function (e) { out.textContent = 'Failed: ' + e.message; });
+  };
+  document.getElementById('open').onclick = function () {
+    var out = document.getElementById('opened');
+    if (!subtle) { out.textContent = 'This browser cannot decrypt here.'; return; }
+    var raw = fromB64(document.getElementById('test').value.replace(/^sealed:\s*"|"$/g, ''));
+    out.textContent = 'Working…';
+    key('decrypt').then(function (k) {
+      return subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, k, raw.slice(12));
+    }).then(function (plain) {
+      out.textContent = JSON.stringify(JSON.parse(new TextDecoder().decode(plain)), null, 2);
+    }).catch(function () { out.textContent = 'Wrong password or salt, or the value is damaged.'; });
+  };
+</script>
+</body>
+</html>

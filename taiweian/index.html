@@ -1,0 +1,39 @@
+---
+layout: taiweian
+---
+{% assign me = site.data.taiweian %}
+<main class="page home">
+  <header class="profile">
+    {% if me.avatar and me.avatar != "" %}
+    <img class="avatar" src="/taiweian/{{ me.avatar }}" alt="{{ me.name }}">
+    {% else %}
+    <div class="avatar" aria-hidden="true">{{ me.initials }}</div>
+    {% endif %}
+    <h1>{{ me.name }}</h1>
+    <p class="tagline">{{ me.tagline }}</p>
+    <p class="bio">{{ me.bio }}</p>
+  </header>
+
+  <nav class="links" aria-label="Links">
+    {% for link in me.links %}
+    <a class="link" href="{{ link.url }}">
+      <span class="ico" data-icon="{{ link.icon | default: 'link' }}"></span>
+      <span class="txt"><b>{{ link.title }}</b>{% if link.note %}<small>{{ link.note }}</small>{% endif %}</span>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    {% endfor %}
+  </nav>
+
+  {% assign posts = site.posts | where_exp: "p", "p.path contains 'taiweian/'" %}
+  {% if posts.size > 0 %}
+  <section class="latest">
+    <h2>Latest writing</h2>
+    <ul>
+      {% for post in posts limit:3 %}
+      <li><a href="{{ post.url }}"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%b %-d, %Y" }}</time><span>{{ post.title }}</span></a></li>
+      {% endfor %}
+    </ul>
+    <a class="all" href="/taiweian/blog/">All posts →</a>
+  </section>
+  {% endif %}
+</main>

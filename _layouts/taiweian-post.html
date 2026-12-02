@@ -1,0 +1,16 @@
+---
+layout: taiweian
+---
+<main class="page read">
+  <nav class="crumbs"><a href="/taiweian/">{{ site.data.taiweian.name }}</a><span>/</span><a href="/taiweian/blog/">Blog</a></nav>
+  <article>
+    <header class="post-head">
+      <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+      <h1>{{ page.title }}</h1>
+    </header>
+    <div class="prose">
+{{ content }}
+    </div>
+  </article>
+  <p class="more"><a href="/taiweian/blog/">← All posts</a></p>
+</main>

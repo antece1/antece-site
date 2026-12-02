@@ -1,0 +1,39 @@
+# Your personal page: www.antece.com/taiweian/
+# Change your name, bio and links here. This file does not affect the company page.
+
+name: "Taiwei An"
+initials: "TA"
+tagline: "Projects, notes and links"
+bio: "My personal corner of antece.com: things I build, write about and want to share."
+
+# Optional photo: upload an image into the taiweian/ folder (for example avatar.jpg)
+# and write its file name here. Leave it empty to show your initials instead.
+avatar: ""
+
+# Your links, top to bottom.
+# icon can be: blog, web, github, guide, project, mail, linkedin, link
+links:
+  - title: "Blog"
+    note: "Notes and write-ups"
+    url: "/taiweian/blog/"
+    icon: "blog"
+  - title: "Antece"
+    note: "Company site · 北京安科特智能科技有限公司"
+    url: "https://www.antece.com/"
+    icon: "web"
+  - title: "GitHub"
+    note: "@antece1"
+    url: "https://github.com/antece1"
+    icon: "github"
+  - title: "缺氧进阶学习手册"
+    note: "Oxygen Not Included advanced guide (Chinese)"
+    url: "https://antece1.github.io/oni-guide/"
+    icon: "guide"
+  - title: "Night Lamp v2 PCB"
+    note: "Interactive schematic with animated current flow"
+    url: "https://antece1.github.io/night-lamp-pcb/"
+    icon: "project"
+  - title: "111A Night Lamp"
+    note: "UC Berkeley Physics 111A final project schematic"
+    url: "https://antece1.github.io/night-lamp-111a/"
+    icon: "project"

@@ -1,0 +1,13 @@
+# Jekyll settings for GitHub Pages.
+#
+# The company page (index.html at the top of this repo) has no front matter,
+# so Jekyll copies it exactly as it is: nothing in this file changes it.
+# The settings below only apply to the personal blog under /taiweian/.
+
+defaults:
+  - scope:
+      path: "taiweian"
+      type: "posts"
+    values:
+      layout: "taiweian-post"
+      permalink: "/taiweian/blog/:title/"

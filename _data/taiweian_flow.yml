@@ -344,7 +344,7 @@ nodes:
     title: "InfoComm Badge"
     sub: "Engineering intern"
     thumb: "infocomm-badge"
-    text: "My badge at InfoComm 2024: Engineering Intern, Antece Tech."
+    text: "My badge at InfoComm 2024. It says Engineering Intern, and I actually don't know why I put this title: I'm the co-founder for US operations, basically helping my parents."
     photos:
       - "infocomm-badge"
   - id: "site"

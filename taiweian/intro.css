@@ -1,0 +1,103 @@
+/* Opening animation of the personal page: the same one as on the company homepage
+   (the `intro` blocks in /index.html). The markup and script are in _layouts/taiweian-flow.html. */
+#intro { display: none; }
+html.intro #intro {
+  display: block; position: fixed; inset: 0; z-index: 1000; overflow: hidden; cursor: pointer;
+  background: #e6eaee; color: #8593a1;
+  font: 10px/1.3 Consolas, "SFMono-Regular", Menlo, monospace; letter-spacing: .14em;
+  animation: intro-out .35s 1.75s ease forwards;
+}
+html.intro #intro.is-skip { animation: intro-out .25s ease forwards; }
+.intro-plane { position: absolute; background: rgba(255, 255, 255, .6); pointer-events: none; }
+.intro-plane--a { inset: 0 0 0 38%; clip-path: polygon(30% 0, 100% 0, 100% 100%, 72% 100%); }
+.intro-plane--b { inset: 0; background: rgba(255, 255, 255, .35); clip-path: polygon(0 0, 22% 0, 0 46%); }
+.intro-tag { position: absolute; white-space: nowrap; }
+.intro-tag--tl { left: 4vw; top: 5vh; }
+.intro-tag--tr { right: 4vw; top: 5vh; text-align: right; }
+.intro-tag--bl { left: 4vw; bottom: 5vh; }
+.intro-tag--br { right: 4vw; bottom: 5vh; text-align: right; }
+.intro-tag::before { content: "+"; margin-right: 8px; color: #a9b4bf; }
+.intro-core {
+  --ring: min(46vmin, 300px);
+  position: absolute; left: 50%; top: 50%; width: var(--ring); height: var(--ring);
+  margin: calc(var(--ring) / -2) 0 0 calc(var(--ring) / -2);
+}
+.intro-label {
+  position: absolute; right: calc(100% + 6px); top: 62%; width: calc((100vw - var(--ring)) / 2 - 4vw - 6px);
+  padding-bottom: 6px; border-bottom: 1px solid #4b6b8c; color: #3f5d7c;
+}
+.intro-label::after {
+  content: ""; position: absolute; left: 0; bottom: -7px; width: min(34%, 110px); height: 4px; background: #2f4a66;
+}
+.intro-label small { display: block; color: #8d9aa7; font-size: 8px; margin-bottom: 3px; }
+.intro-label b { font-size: 13px; font-weight: 600; letter-spacing: .1em; }
+.intro-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
+.ir-track { stroke: #cbd3db; stroke-width: 7; }
+.ir-prog {
+  stroke: #fff; stroke-width: 7; stroke-dasharray: 0 100;
+  transform: rotate(-90deg); transform-origin: 100px 100px;
+  animation: ir-prog .95s cubic-bezier(.4, 0, .3, 1) forwards;
+}
+.ir-segs { transform-origin: 100px 100px; animation: ir-spin 1.4s cubic-bezier(.25, .7, .2, 1) both; }
+.ir-segs circle {
+  stroke: #4b6b8c; stroke-width: 18; opacity: .92;
+  animation: ir-seg .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 80ms);
+}
+.intro-ring-wrap { position: absolute; inset: 0; animation: ir-out .45s .95s cubic-bezier(.5, 0, .7, .4) forwards; }
+.intro-pct { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 11px; color: #6c7c8c; }
+.intro-loading {
+  position: absolute; left: 62%; top: calc(50% + min(23vmin, 150px) * .62); color: #a5b1bd;
+  font: 200 clamp(20px, 3vw, 38px)/1 "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: .22em;
+  animation: intro-blink 1s steps(2, jump-none) infinite;
+}
+.intro-hud { position: absolute; inset: 0; animation: intro-fade .25s .95s ease forwards; }
+.intro-wash {
+  position: absolute; inset: 0; background: linear-gradient(135deg, #0a2f66 0%, #0b4fa8 55%, #1a6fd8 100%);
+  clip-path: circle(0 at 50% 50%); animation: intro-wash .5s .95s cubic-bezier(.6, 0, .2, 1) forwards;
+}
+.intro-wash::after {
+  content: ""; position: absolute; inset: 0; opacity: .06;
+  background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.intro-logo {
+  position: absolute; left: 50%; top: 50%; width: min(64vw, 400px); height: auto;
+  transform: translate(-50%, -50%); opacity: 0; clip-path: inset(0 100% 0 0);
+  animation: intro-logo .45s 1.12s cubic-bezier(.3, .7, .2, 1) forwards;
+}
+.intro-logo + .intro-rule {
+  position: absolute; left: 50%; top: calc(50% + min(64vw, 400px) * .158 / 2 + 18px); width: min(64vw, 400px); height: 1px;
+  margin-left: calc(min(64vw, 400px) / -2); background: rgba(255, 255, 255, .7);
+  transform: scaleX(0); transform-origin: left; animation: intro-rule .5s 1.2s cubic-bezier(.3, .7, .2, 1) forwards;
+}
+@keyframes ir-prog { to { stroke-dasharray: 100 0; } }
+@keyframes ir-spin { from { transform: rotate(-70deg); } to { transform: rotate(0); } }
+@keyframes ir-seg { from { opacity: 0; stroke-width: 0; } to { opacity: .92; stroke-width: 18; } }
+@keyframes ir-out { to { transform: scale(1.35); opacity: 0; } }
+@keyframes intro-fade { to { opacity: 0; } }
+@keyframes intro-blink { 50% { opacity: .35; } }
+@keyframes intro-wash { to { clip-path: circle(80% at 50% 50%); } }
+@keyframes intro-logo { from { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } to { opacity: 1; clip-path: inset(0 0 0 0); transform: translate(-50%, -50%); } }
+@keyframes intro-rule { to { transform: scaleX(1); } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-color-scheme: dark) {
+  html.intro #intro { background: #141a21; color: #5f6d7c; }
+  .intro-plane--a { background: rgba(255, 255, 255, .045); }
+  .intro-plane--b { background: rgba(255, 255, 255, .03); }
+  .ir-track { stroke: #27313c; }
+  .ir-prog { stroke: #dbe4ee; }
+  .ir-segs circle { stroke: #4f7aa6; }
+  .intro-label { color: #8fb0d1; border-color: #4f7aa6; }
+  .intro-label::after { background: #6f98c2; }
+  .intro-loading { color: #4a5663; }
+}
+@media (max-width: 560px) {
+  .intro-tag--tr, .intro-tag--br { display: none; }
+  .intro-label b { font-size: 11px; }
+  .intro-loading { left: 50%; top: calc(50% + min(23vmin, 150px) + 26px); transform: translateX(-50%); }
+}
+
+/* the chart waits and comes in when the opening animation ends */
+html.intro .flow-canvas.is-in .node,
+html.intro .flow-canvas.is-in .flow-edges,
+html.intro .flow-canvas.is-in .flow-groups { animation-play-state: paused; }

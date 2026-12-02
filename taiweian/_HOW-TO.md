@@ -91,6 +91,8 @@ The picture shown when the link is shared (LinkedIn, messages) is
 
 - `index.html`, `CNAME`, `img/`, the logo files: these are the company page. The opening
   animation on it (the `intro` blocks in `index.html`) plays once per browser tab.
+- The same animation opens your personal page, also once per browser tab. Its copy is in
+  `taiweian/intro.css` and `_layouts/taiweian-flow.html`; a change to one page does not change the other.
 - `_config.yml` and `_layouts/` control how the personal pages are built. Change them only if you know why.
 
 If something you change breaks the build, GitHub keeps showing the last working version of

@@ -36,7 +36,8 @@
     end: { w: 192, thumb: 96, label: 25, sub: 17, chev: 0 },
     step: { w: 164, thumb: 0, label: 25, sub: 17, chev: 0 },
     link: { w: 164, thumb: 0, label: 25, sub: 17, chev: 0 },
-    lock: { w: 164, thumb: 0, label: 25, sub: 17, chev: 0 }
+    lock: { w: 164, thumb: 0, label: 25, sub: 17, chev: 0 },
+    pic: { w: 192, thumb: 96, label: 25, sub: 17, chev: 0 }  // a link with a picture
   };
   Object.keys(SIZES).forEach(function (k) {
     var s = SIZES[k];
@@ -102,7 +103,7 @@
       var n = Object.assign({}, raw);
       n.from = [].concat(raw.from || []);
       n.kids = [];
-      n.S = SIZES[raw.kind] || SIZES.step;
+      n.S = (raw.kind === 'link' && raw.thumb && SIZES.pic) || SIZES[raw.kind] || SIZES.step;
       // what the panel and the top-left corner call the part this node is in
       n.home = ch === map ? chapterOf(raw) : ch;
       n.tag = null;
@@ -249,7 +250,7 @@
 
   function nodeEl(n) {
     var isLink = n.kind === 'link' && n.url;
-    var e = el(isLink ? 'a' : 'button', 'node node--' + n.kind);
+    var e = el(isLink ? 'a' : 'button', 'node node--' + n.kind + (n.S === SIZES.pic ? ' node--pic' : ''));
     if (isLink) {
       e.href = n.url;
       if (isExternal(n.url)) { e.target = '_blank'; e.rel = 'noopener'; }
@@ -427,7 +428,7 @@
     var L = layout(current), b = band(), whole = current === map;
     var top = L.top - (whole ? 2 * TAG_H : 0), bottom = L.bottom;  // branch names can grow up to twice their height
     var z = (b.bottom - b.top) / (bottom - top);
-    if (whole) z = Math.min(0.8, Math.max(narrow() ? MIN_ZOOM : 0.22, z));
+    if (whole) z = Math.min(0.8, Math.max(MIN_ZOOM, z));
     else z = narrow() ? 0.78 : Math.min(1, Math.max(0.75, z));
     applyZoom(z);
     viewport.scrollLeft = 0;

@@ -72,7 +72,7 @@ button { font: inherit; color: inherit; }
 .node-mark { position: relative; font-size: 22px; font-weight: 300; letter-spacing: .12em; color: rgba(232, 237, 242, .75); }
 
 .node--start .node-thumb { clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); }
-.node--scene .node-thumb { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+.node--scene .node-thumb, .node--pic .node-thumb { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
 .node--end .node-thumb { clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
 
 .node-label {
@@ -88,7 +88,7 @@ button { font: inherit; color: inherit; }
   display: block; padding: 3px 2px 0; font-size: 11px; line-height: 1.2; color: var(--muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.node--step .node-sub, .node--link .node-sub { padding-left: 10px; }
+.node--step .node-sub, .node--link:not(.node--pic) .node-sub { padding-left: 10px; }
 
 /* end marker: gold ring, or an arrow when it opens a chapter */
 .node-ico {

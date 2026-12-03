@@ -12,6 +12,11 @@ bio: "Michael An / Taiwei An: research, coursework and projects, from battery ma
 # taiweian/_locktool.html. Delete the line to take the login away.
 login: "LScg7N2vEbrUQPb6z0qrDw==.QUSH4G+45dqOKGvwjhZUQCLniKk1qCoojs56tP2y524="
 
+# Background music (the ♪ button at the bottom right). Leave it out to play soft ambient
+# music made in the browser; or upload an .mp3 to taiweian/audio/ and write its address, e.g.
+# bgm: "/taiweian/audio/theme.mp3"
+# bgm: ""
+
 # Links at the top right of the page, left to right.
 links:
   - title: "Resume"

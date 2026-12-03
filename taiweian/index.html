@@ -44,6 +44,7 @@ layout: taiweian-flow
   <button type="button" id="zoomFit" aria-label="Fit to screen">⤢</button>
   <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
   <button type="button" id="reset" aria-label="Reset progress" title="Reset progress · 重置进度">↺</button>
+  <button type="button" id="bgmToggle" class="hud-bgm" aria-label="Background music · 背景音乐" aria-pressed="false" title="背景音乐 · Music on"{% if me.bgm %} data-src="{{ me.bgm }}"{% endif %}><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span aria-hidden="true">♪</span></button>
 </div>
 
 <aside class="panel" id="panel" aria-labelledby="panelTitle" hidden>
@@ -98,3 +99,4 @@ layout: taiweian-flow
 {% endif %}
 <script id="flow-data" type="application/json">{{ site.data.taiweian_flow | jsonify }}</script>
 <script src="/taiweian/flow.js" defer></script>
+<script src="/taiweian/bgm.js" defer></script>

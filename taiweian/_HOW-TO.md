@@ -115,6 +115,17 @@ case-sensitive on the live site, so keep them lowercase.
 The picture shown when the link is shared (LinkedIn, messages) is
 `taiweian/img/pf/cover-og.jpg` (1200 x 630).
 
+## Background music
+
+The ♪ button at the bottom right of the homepage turns music on and off. It starts off; a
+visitor who turns it on hears it again on the next visit, from their first click (browsers do
+not allow sound before that).
+
+With no music file set, it plays soft ambient music made in the browser. To use your own
+song instead, upload an `.mp3` into `taiweian/audio/` (keep it small, a few MB) and set
+`bgm: "/taiweian/audio/your-file.mp3"` in `_data/taiweian.yml`. Use only music you have the
+right to put on a public website.
+
 ## Do not touch (the company page)
 
 - `index.html`, `CNAME`, `img/`, the logo files: these are the company page. The opening

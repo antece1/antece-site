@@ -83,18 +83,22 @@ looks at the page source can also send made-up rows to the records.
 ## Change the flowchart (the homepage)
 
 Visitors switch between two views at the top left: 大图 (one big map, the default) and 分章
-(five chapters, 00 to 04). Both show the same content (except nodes with an `only:` line), so you
+(five chapters, 00 to 04). Both show the same content (except nodes with `only: "chapters"`), so you
 only edit it once. The page
 remembers each visitor's choice.
 
-The big map has two styles of its own: 时间线 (timeline, the default) and 分支 (branches).
+The big map has two styles of its own: 时间线 (timeline, the default) and 分支 (branches). Both
+show every node of the map.
 
 Everything is one list of nodes in `_data/taiweian_flow.yml`. The comment at the
 top of that file lists every field a node can have. To add a node, copy one that looks like
 what you want, give it a new `id`, and set `from` to the id of the node it should come after.
 
 The text a visitor reads after clicking a node: `text` (one line), `what` ("What it is") and
-`did` ("What we did"). To link straight to a node, use `www.antece.com/taiweian/#its-id`.
+`skills` ("Skills I learned": a list of short lines). The longer story of what I did, its bullet
+`points` and the extra photos go in a details node right after the item: a `step` with
+`sub: "详情 · Details"` (see `honglitronic-more`). To link straight to a node, use
+`www.antece.com/taiweian/#its-id`.
 
 The `chapters:` list at the top of the file names the chapters and says which node each one
 starts at (`head`). Those names are also the branch names on the map. A node with
@@ -102,22 +106,26 @@ starts at (`head`). Those names are also the branch names on the map. A node wit
 
 ### The timeline
 
-One main line runs through everything, with a heading for each year. A node is on the timeline
-when it has one of these lines:
+One main line runs through everything, with a heading for each year. Every node of the map is on
+it:
 
-- `when: "2024-06"`: its date (`"2024"`, `"2024-06"` or `"2024-06-12"`). Add `until: "2025-03"` for a
-  period, or `until: "now"` if it is still going on. `when: "?"` puts it at the end as undated,
-  and `when: "now"` puts it on the Today heading.
-- `along: "its-id"`: no date of its own; it branches off that node.
+- A node with `when: "2024-06"` sits at its date (`"2024"`, `"2024-06"` or `"2024-06-12"`). Add
+  `until: "2025-03"` for a period, or `until: "now"` if it is still going on. `when: "?"` puts it at
+  the end as undated, and `when: "now"` puts it on the Today heading.
+- A node without a date comes right after the node in its `from`, so the nodes after a dated one
+  make a small tree, as on the branches. (`along: "its-id"` puts it after another node instead.)
+- A branch's first node without a date (Work, UC Berkeley, Projects, Markets, Hardware, ...) goes
+  in front of the earliest dated node in that branch.
 
-The year headings come from the dates. `role:` is the job title shown under a node on the timeline,
-and `only: "timeline"` keeps a node out of the branches and the chapters. Time is not to scale.
+The year headings come from the dates. `role:` is the job title shown under a node on the timeline.
+Next and Previous in the panel step through the timeline in order and pass over links. Time is
+not to scale.
 
 ### Password-locked nodes
 
-A node with `kind: "lock"` shows a red padlock and `[...]`. Its title, text and links are
+A node with `kind: "lock"` shows a red padlock and `[...]`. Its title, text, skills and links are
 encrypted, so they cannot be read from the page source without the password. Nodes sealed with
-the same password open together: the three lab manuals share one, and the node `jobs` has its own.
+the same password open together: the four lab manuals share one, and the node `jobs` has its own.
 A password is remembered until the browser tab is closed.
 
 To change what a lock node opens, or the password: open `taiweian/_locktool.html` on your

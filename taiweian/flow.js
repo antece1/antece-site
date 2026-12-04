@@ -21,10 +21,10 @@
     return null;
   }
   // A chart is what is drawn at one time: the whole map (as branches, or as a timeline), or one chapter.
-  var map = { id: '(map)', nodes: allNodes.filter(function (n) { return n.only !== 'chapters' && n.only !== 'timeline'; }) };
-  // the timeline: the first node, and the nodes with a date or drawn along one that has a date
-  var timeline = { id: 'timeline', nodes: allNodes.filter(function (n) { return n.kind === 'start' || n.when || n.along; }) };
-  var hasTimeline = timeline.nodes.length > 1;
+  var map = { id: '(map)', nodes: allNodes.filter(function (n) { return n.only !== 'chapters'; }) };
+  // the timeline has the same nodes as the branches, put in the order of their dates
+  var timeline = { id: 'timeline', nodes: map.nodes };
+  var hasTimeline = map.nodes.some(function (n) { return n.when; });
   function onTimeline(id) { return timeline.nodes.some(function (n) { return n.id === id; }); }
   // the node itself, or the nearest one above it that is on the timeline
   function nearestOnTimeline(id) {
@@ -36,7 +36,7 @@
   }
   function isBig(ch) { return ch === map || ch === timeline; }
   chapters.forEach(function (c) {
-    c.nodes = allNodes.filter(function (n) { return n.only !== 'timeline' && chapterOf(n) === c; }).map(function (n) {
+    c.nodes = allNodes.filter(function (n) { return chapterOf(n) === c; }).map(function (n) {
       return n.id === c.head ? Object.assign({}, n, { kind: 'start', from: [] }) : n;
     });
   });
@@ -109,7 +109,7 @@
   function unlock(n) {
     var p = opened[n.id];
     if (!p) return;
-    ['title', 'sub', 'text', 'what', 'did', 'did_label', 'points', 'links'].forEach(function (k) { if (p[k] != null) n[k] = p[k]; });
+    ['title', 'sub', 'text', 'what', 'skills', 'skills_label', 'did', 'did_label', 'points', 'links'].forEach(function (k) { if (p[k] != null) n[k] = p[k]; });
     n.open = true;
   }
 
@@ -234,8 +234,10 @@
   // ---------- Layout: the timeline ----------
   // One main line runs from left to right through everything. Each year is a heading on it,
   // [ 2022 ], and the year's nodes follow in the order of their dates (`when:`), each on its own
-  // branch above or below the line. The nodes drawn along one (`along:`) branch off it.
-  // Time is not drawn to scale.
+  // branch above or below the line. A node without a date comes right after the node it comes
+  // after on the branches (or its `along:` node), so the nodes after a dated one make a small tree.
+  // A branch's first node without a date (Work, Projects, Markets, ...) goes in front of the
+  // earliest dated node in it. Time is not drawn to scale.
   var TL = {
     gap: 64,    // between two nodes next to each other
     port: 34,   // from the main line's port to the node
@@ -266,6 +268,7 @@
       n.S = (raw.kind === 'link' && raw.thumb && SIZES.pic) || SIZES[raw.kind] || SIZES.step;
       n.home = raw.kind === 'start' ? null : chapterOf(raw);
       n.follow = [];
+      n.joins = [].concat(raw.from || []).length > 1;  // where branches meet
       if (raw.role) n.sub = raw.role;  // what the resume calls it
       unlock(n);
       byId[n.id] = n;
@@ -276,42 +279,101 @@
     var dated = [], undated = [];
     rest.forEach(function (n) {
       var a = readDate(n.when), b = a && n.until != null ? readDate(n.until) : null;
-      if (a) {
-        n.t = a.t;
-        n.dateText = a.text + (b && b.text !== a.text ? ' – ' + b.text : '');
-        dated.push(n);
-      } else if (n.along && byId[n.along] && byId[n.along] !== start && byId[n.along] !== n) byId[n.along].follow.push(n);
-      else undated.push(n);
+      if (!a) { n.noDate = !!n.when; return; }  // when: "?" (no date yet): under Undated
+      n.t = a.t;
+      n.dateText = a.text + (b && b.text !== a.text ? ' – ' + b.text : '');
+      dated.push(n);
     });
     dated.sort(function (a, b) { return a.t - b.t; });
-    // each node with the nodes along it, as a small tree; what is along nothing on the line is undated
+    // where each node is on the branches: the node it comes after (where branches meet: where they split)
+    var tree = layout(map).byId;
+    function treeParent(n) {
+      var t = tree[n.id], p = t && (t.hang || t.parent);
+      return p ? byId[p.id] || null : null;
+    }
+    function alongOf(n) {
+      var a = n.along && byId[n.along];
+      return a && a !== n && a !== start ? a : null;
+    }
+    // the earliest dated node on the branches after this one
+    function earliest(n) {
+      var best = null, seen = Object.create(null);
+      (function walk(t) {
+        if (!t || seen[t.id]) return;
+        seen[t.id] = true;
+        t.kids.concat(t.hangs).forEach(function (k) {
+          var d = byId[k.id];
+          if (!d || d.noDate || alongOf(d)) return;
+          if (d.t != null) { if (!best || d.t < best.t) best = d; return; }
+          walk(k);
+        });
+      })(tree[n.id]);
+      return best;
+    }
+    // a branch's first node without a date: the dated node it goes in front of
+    var leads = Object.create(null);
+    function leadOf(n) {
+      if (n.id in leads) return leads[n.id];
+      leads[n.id] = null;
+      var p = treeParent(n);
+      if (n.t == null && !n.noDate && !alongOf(n) && (!p || p === start || leadOf(p))) leads[n.id] = earliest(n);
+      return leads[n.id];
+    }
+    // ... and joined to it: Projects → Markets → Market Data System, at the date of the last one
+    dated.forEach(function (d) {
+      var top = d, p = treeParent(d);
+      while (p && p !== start && leadOf(p) === d) { p.follow.push(top); top = p; p = treeParent(p); }
+      d.top = top;
+    });
+    // the others come after their node; one with nothing to come after goes under Undated
+    rest.forEach(function (n) {
+      if (n.t != null || leadOf(n)) return;
+      var to = n.noDate ? null : alongOf(n) || treeParent(n);
+      if (to && to !== start) to.follow.push(n);
+      else undated.push(n);
+    });
+    // each with the nodes after it, as a small tree; where branches meet comes after the rest
     var taken = Object.create(null);
     function take(n) {
       taken[n.id] = true;
       n.kids = n.follow.filter(function (k) { return !taken[k.id]; });
+      n.kids = n.kids.filter(function (k) { return !k.joins; }).concat(n.kids.filter(function (k) { return k.joins; }));
       n.kids.forEach(take);
     }
-    dated.concat(undated).forEach(take);
+    dated.forEach(function (n) { if (!taken[n.top.id]) take(n.top); });
+    undated.forEach(take);
     rest.forEach(function (n) { if (!taken[n.id]) { undated.push(n); take(n); } });
 
-    // the size of a tree: up and dn from the height of its line, and where the nodes along it go
-    // (one: straight on; more: in pairs above and below the line that joins them)
+    // the size of a tree: up and dn from the height of its line, and where the nodes after it go
+    // (one: straight on; more: in pairs above and below the line that joins them, and a node where
+    // branches meet straight on after them). head and foot: the part on the line itself
     function measure(n) {
-      n.up = n.S.a + (n.dateText ? TL.date : 0);
-      n.dn = n.S.h - n.S.a;
+      n.up = n.head = n.S.a + (n.dateText ? TL.date : 0);
+      n.dn = n.foot = n.S.h - n.S.a;
       n.w = n.dateText ? Math.max(n.S.w, 180, n.dateText.length * 11 - 14) : n.S.w;  // room for the date
       n.kids.forEach(measure);
-      for (var i = 0; i < n.kids.length; i += 2) {
+      var on = n.kids.length === 1 ? n.kids : n.kids.filter(function (k) { return k.joins; });
+      var side = n.kids.filter(function (k) { return on.indexOf(k) < 0; });
+      for (var i = 0; i < side.length; i += 2) {
         var x = n.w + TL.kid, w = 0;
-        n.kids.slice(i, i + 2).forEach(function (k, j) {
+        side.slice(i, i + 2).forEach(function (k, j) {
           k.dx = x;
-          k.dy = n.kids.length === 1 ? 0 : j ? TL.rail + k.up : -TL.rail - k.dn;
+          k.dy = j ? TL.rail + k.up : -TL.rail - k.dn;
           n.up = Math.max(n.up, k.up - k.dy);
           n.dn = Math.max(n.dn, k.dn + k.dy);
           w = Math.max(w, k.w);
         });
         n.w = x + w;
       }
+      on.forEach(function (k) {
+        k.dx = n.w + TL.kid;
+        k.dy = 0;
+        n.up = Math.max(n.up, k.up);
+        n.dn = Math.max(n.dn, k.dn);
+        n.head = Math.max(n.head, k.head);
+        n.foot = Math.max(n.foot, k.foot);
+        n.w = k.dx + k.w;
+      });
     }
 
     // along the main line: side -1 is above it, 1 below
@@ -343,7 +405,7 @@
       blocks.push({ n: n, side: side, x: left, port: at, hub: fresh[side] ? hub : null });
       port = Math.max(port, at);
       // the heading's panel reaches around its first nodes
-      if (fresh[side]) hub[side] = TL.clear + (side < 0 ? n.dn + n.S.a + (n.dateText ? TL.date : 0) : n.up + n.S.h - n.S.a) + 18;
+      if (fresh[side]) hub[side] = TL.clear + (side < 0 ? n.dn + n.head : n.up + n.foot) + 18;
       fresh[side] = false;
       right[side] = left + n.w;
       var tall = Math.max(TL.clear + n.up + n.dn, at === hub.cx ? hub[side] : 0);  // the panel too
@@ -356,7 +418,7 @@
       if (past && (now || n.t > NOW)) passNow();
       var y = Math.floor(n.t / 12);
       if (!now && y !== year) { year = y; addHub(String(y), 'year'); }
-      addBlock(n);
+      addBlock(n.top);
     });
     if (past) passNow();
     if (undated.length) {
@@ -398,7 +460,7 @@
       });
     });
     return {
-      // in the order of time (a node drawn along another one comes right after it)
+      // in the order of time (the nodes after a dated one come right after it)
       nodes: seq, byId: byId, edges: edges, groups: [],
       time: { y: lineY, hubs: hubs, spine: spine, dates: dates },
       W: last + PAD.r, H: lineY + dn + 24, top: lineY - up, bottom: lineY + dn, head: 0
@@ -809,9 +871,13 @@
     if (current === timeline) return beside(n, 1);
     return layout(current).nodes.filter(function (c) { return c.from.indexOf(n.id) >= 0; });
   }
+  // on the timeline: the node before or after this one; a link is passed over (it only opens a site)
   function beside(n, step) {
-    var seq = layout(timeline).nodes, other = seq[seq.indexOf(n) + step];
-    return other ? [other] : [];
+    var seq = layout(timeline).nodes;
+    for (var i = seq.indexOf(n) + step; i >= 0 && i < seq.length; i += step) {
+      if (seq[i].kind !== 'link') return [seq[i]];
+    }
+    return [];
   }
   function parentsOf(n) {
     if (current === timeline) return beside(n, -1);
@@ -852,16 +918,23 @@
     $('lockMsg').textContent = '';
     lockForm.classList.remove('is-wrong');
 
-    // what it is / what we did
+    // what it is, the skills learned (and, in older content, what we did)
     var about = $('panelAbout');
     about.textContent = '';
-    [['what', '是什么 · What it is'], ['did', n.did_label || '做了什么 · What we did']].forEach(function (f) {
-      if (!n[f[0]]) return;
+    function aboutBlock(head, body) {
       var block = el('section');
-      block.appendChild(el('h3', null, f[1]));
-      block.appendChild(el('p', null, n[f[0]]));
+      block.appendChild(el('h3', null, head));
+      block.appendChild(body);
       about.appendChild(block);
-    });
+    }
+    if (n.what) aboutBlock('是什么 · What it is', el('p', null, n.what));
+    var skills = [].concat(n.skills || []).filter(Boolean);
+    if (skills.length) {
+      var list = el('ul', 'panel-skills');
+      skills.forEach(function (k) { list.appendChild(el('li', null, k)); });
+      aboutBlock(n.skills_label || '学到的技能 · Skills I learned', list);
+    }
+    if (n.did) aboutBlock(n.did_label || '做了什么 · What we did', el('p', null, n.did));
 
     var photos = (n.photos || []).slice();
     var hero = $('panelHero'), heroImg = hero.querySelector('img');
@@ -1090,7 +1163,6 @@
     var ch = chapterById[parts[0]];
     var id = parts[1] || (ch ? '' : parts[0]);
     var node = rawById[id];
-    if (node && node.only === 'timeline') return { chart: timeline, node: id };
     if (view === 'chapters') return { chart: (node && chapterOf(node)) || ch || chapters[0], node: node ? id : '' };
     if (!node && ch && rawById[ch.head].from) id = ch.head;  // a chapter's address opens its first node
     if (mapKind === 'time' && (!rawById[id] || onTimeline(id))) return { chart: timeline, node: id };

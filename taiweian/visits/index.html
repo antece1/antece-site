@@ -49,5 +49,5 @@ noindex: true
     </div>
   </section>
 </main>
-<script id="vNames" type="application/json">{"nodes":[{% for n in site.data.taiweian_flow.nodes %}[{{ n.id | jsonify }},{{ n.title | jsonify }}],{% endfor %}null],"chapters":[{% for c in site.data.taiweian_flow.chapters %}[{{ c.id | jsonify }},{{ c.title | jsonify }}],{% endfor %}null],"posts":[{% for p in site.posts %}[{{ p.url | jsonify }},{{ p.title | jsonify }}],{% endfor %}null]}</script>
+<script id="vNames" type="application/json">{"nodes":[{% for n in site.data.taiweian_flow.nodes %}[{{ n.id | jsonify }},{{ n.title | jsonify }}],{% endfor %}null],"chapters":[{% for c in site.data.taiweian_flow.chapters %}[{{ c.id | jsonify }},{{ c.title | jsonify }}],{% endfor %}null],"posts":[{% for p in site.posts %}[{{ p.url | jsonify }},{{ p.title | jsonify }}],{% endfor %}null],"locked":[{% for n in site.data.taiweian_flow.nodes %}{% if n.kind == "lock" %}{{ n.id | jsonify }},{% endif %}{% endfor %}null]}</script>
 <script src="/taiweian/visits.js" defer></script>

@@ -16,9 +16,10 @@
   // rows may hold any text, also 'constructor' or '__proto__': lists keyed by it have no built-in keys
   function dict() { return Object.create(null); }
   function eventOf(e) { return Object.prototype.hasOwnProperty.call(EVENTS, e) ? EVENTS[e] : null; }
-  var names = { nodes: dict(), chapters: dict(), posts: dict() };
+  var names = { nodes: dict(), chapters: dict(), posts: dict(), locked: dict() };
   try {
     var raw = JSON.parse($('vNames').textContent);
+    (raw.locked || []).forEach(function (id) { if (id) names.locked[id] = 1; });
     ['nodes', 'chapters', 'posts'].forEach(function (k) {
       (raw[k] || []).forEach(function (p) { if (p && p[1]) names[k][p[0]] = p[1]; });
     });
@@ -70,7 +71,7 @@
     if (parts[0] === 'timeline' && !id) return '时间线 · Timeline';
     if (!parts[1] && names.chapters[id]) return '章节 · ' + names.chapters[id];
     if (names.nodes[id]) return names.nodes[id];
-    return /^(jos-manual|opt-manual|mot-manual|jobs)$/.test(id) ? '加密节点 · Locked: ' + id : '#' + h;
+    return names.locked[id] ? '加密节点 · Locked: ' + id : '#' + h;  // a locked node's title is encrypted
   }
   function when(d) {
     if (isNaN(d)) return '?';

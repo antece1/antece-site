@@ -91,7 +91,7 @@ layout: taiweian-flow
   <div class="noscript">
     <h1>{{ me.full_name }}</h1>
     <ul>
-      {% for n in site.data.taiweian_flow.nodes %}{% if n.title and n.goto == nil and n.id != "pick" %}<li>{% for c in site.data.taiweian_flow.chapters %}{% if c.head == n.id %}<h2>{{ c.title }} · {{ c.zh }}</h2>{% endif %}{% endfor %}{% if n.url %}<a href="{{ n.url }}">{{ n.title }}</a>{% else %}<b>{{ n.title }}</b>{% endif %}{% if n.text %}: {{ n.text }}{% endif %}{% if n.what and n.id != "me" %} {{ n.what }}{% endif %}{% if n.did %} {{ n.did }}{% endif %}{% for p in n.points %} · {{ p }}{% endfor %}{% if n.id != "me" %}{% for l in n.links %} · <a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}{% endif %}</li>{% endif %}
+      {% for n in site.data.taiweian_flow.nodes %}{% if n.title and n.goto == nil and n.id != "pick" %}<li>{% for c in site.data.taiweian_flow.chapters %}{% if c.head == n.id %}<h2>{{ c.title }} · {{ c.zh }}</h2>{% endif %}{% endfor %}{% if n.url %}<a href="{{ n.url }}">{{ n.title }}</a>{% else %}<b>{{ n.title }}</b>{% endif %}{% if n.text %}: {{ n.text }}{% endif %}{% if n.what and n.id != "me" %} {{ n.what }}{% endif %}{% for k in n.skills %} · {{ k }}{% endfor %}{% if n.did %} {{ n.did }}{% endif %}{% for p in n.points %} · {{ p }}{% endfor %}{% if n.id != "me" %}{% for l in n.links %} · <a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}{% endif %}</li>{% endif %}
       {% endfor %}
     </ul>
   </div>

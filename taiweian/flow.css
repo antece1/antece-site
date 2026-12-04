@@ -380,11 +380,14 @@ body::after { bottom: 0; height: 96px; background: linear-gradient(rgba(184, 189
 .panel-zoom:hover, .panel-zoom:focus-visible { background: var(--blue); }
 .panel-zoom[hidden] { display: none; }
 .panel-text { margin: 20px 0 0; font-size: 15.5px; line-height: 1.7; }
-/* what it is / what we did */
+/* what it is / skills learned */
 .panel-about:empty { display: none; }
 .panel-about section { margin-top: 16px; padding: 13px 16px 14px; background: rgba(255, 255, 255, .045); border-left: 2px solid var(--blue-2); }
 .panel-about h3 { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #6fb0ff; }
 .panel-about p { margin: 0; font-size: 14.5px; line-height: 1.65; }
+.panel-skills { margin: 0; padding: 0; list-style: none; }
+.panel-skills li { position: relative; padding: 2px 0 2px 16px; font-size: 14.5px; line-height: 1.6; }
+.panel-skills li::before { content: ""; position: absolute; left: 1px; top: 11px; width: 6px; height: 6px; background: var(--blue-2); transform: rotate(45deg); }
 /* password form for a locked node */
 .panel-lock { margin: 22px 0 0; padding: 16px 18px 12px; background: rgba(229, 72, 77, .08); border-left: 3px solid #e5484d; }
 .panel-lock[hidden] { display: none; }

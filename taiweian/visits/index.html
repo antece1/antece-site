@@ -1,0 +1,53 @@
+---
+layout: taiweian
+title: "访问记录 · Visits"
+noindex: true
+---
+<link rel="stylesheet" href="/taiweian/visits.css">
+<main class="page read visits">
+  <nav class="crumbs"><a href="/taiweian/">{{ site.data.taiweian.name }}</a><span>/</span><span>Visits</span></nav>
+  <h1 class="page-title">访问记录 · Visits</h1>
+  <p class="v-lead">谁打开过这个网站、输错过密码、登录后看了什么。用你自己的密码登录过的浏览器不会被记录。<br>
+    Who opened the site, who typed a wrong password, and what they looked at. Browsers that logged in with your own password are not recorded.</p>
+
+  <form class="v-key" id="vKey" hidden>
+    <label for="vKeyInput">查看钥匙 · Viewer key</label>
+    <div class="v-key-row">
+      <input id="vKeyInput" type="password" autocomplete="off" spellcheck="false">
+      <button type="submit">打开 · Open</button>
+    </div>
+    <p class="v-hint">钥匙是表格 Apps Script 里的 <code>KEY</code>，这个浏览器会记住它。 · The key is <code>KEY</code> in the sheet's Apps Script; this browser remembers it.</p>
+  </form>
+  <p class="v-msg" id="vMsg" role="status" aria-live="polite"></p>
+
+  <section id="vBody" hidden>
+    <div class="v-bar">
+      <div class="v-range" role="group" aria-label="时间范围 · Time range">
+        <button type="button" data-days="1">24 小时<span> · 24 h</span></button>
+        <button type="button" data-days="7">7 天<span> · 7 days</span></button>
+        <button type="button" data-days="30">30 天<span> · 30 days</span></button>
+        <button type="button" data-days="0">全部<span> · All</span></button>
+      </div>
+      <label class="v-check"><input type="checkbox" id="vTests"> 显示测试和机器人 · Tests and bots</label>
+      <span class="v-grow"></span>
+      <button type="button" id="vReload">刷新 · Refresh</button>
+    </div>
+    <div class="v-stats" id="vStats"></div>
+    <h2 class="v-h">访客 · Visitors</h2>
+    <p class="v-note">每个浏览器有一个随机编号；同一个人换手机或电脑会是另一个编号。 · Each browser gets a random number; the same person on another device gets another one.</p>
+    <ol class="v-people" id="vPeople"></ol>
+    <h2 class="v-h">每一条记录 · Every row <small id="vRowsNote"></small></h2>
+    <div class="v-table-wrap">
+      <table class="v-table">
+        <thead><tr><th>时间 · Time</th><th>访客 · Visitor</th><th>事件 · Event</th><th>页面 · Page</th><th>设备 · Device</th></tr></thead>
+        <tbody id="vRows"></tbody>
+      </table>
+    </div>
+    <div class="v-tools">
+      <button type="button" id="vClear" class="v-quiet">清除测试记录 · Delete test rows</button>
+      <button type="button" id="vForget" class="v-quiet">忘记钥匙 · Forget key</button>
+    </div>
+  </section>
+</main>
+<script id="vNames" type="application/json">{"nodes":[{% for n in site.data.taiweian_flow.nodes %}[{{ n.id | jsonify }},{{ n.title | jsonify }}],{% endfor %}null],"chapters":[{% for c in site.data.taiweian_flow.chapters %}[{{ c.id | jsonify }},{{ c.title | jsonify }}],{% endfor %}null],"posts":[{% for p in site.posts %}[{{ p.url | jsonify }},{{ p.title | jsonify }}],{% endfor %}null]}</script>
+<script src="/taiweian/visits.js" defer></script>

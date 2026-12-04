@@ -938,7 +938,10 @@
     if (zoom < 0.7) flyTo(n, narrow() ? 0.75 : 0.85, smooth);
     else scrollToNode(n, smooth);
     setHash(current === map ? n.id : current.id + '/' + n.id);
+    tellNode(n.id);
   }
+  // for the visit records (gate.js): which node is open now, '' for none
+  function tellNode(id) { document.dispatchEvent(new CustomEvent('taiweian:node', { detail: { id: id } })); }
 
   function navButton(n, isBack) {
     var b = el('button', isBack ? 'is-back' : '', titleOf(n) + (n.kind === 'link' && isExternal(n.url) ? ' ↗' : ''));
@@ -965,6 +968,7 @@
     clearTimeout(closeTimer);
     if (quick) done(); else closeTimer = setTimeout(done, 380);
     currentNode = null;
+    tellNode('');
     if (!quick) {
       setHash(homeHash());
       showTitle(null);

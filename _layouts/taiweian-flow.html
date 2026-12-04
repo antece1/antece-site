@@ -1,6 +1,6 @@
 <!doctype html>
 {% assign me = site.data.taiweian %}
-<html lang="en"{% if me.login %} class="gate" data-login="{{ me.login }}"{% endif %}>
+<html lang="en"{% if me.login %} class="gate" data-salt="{{ me.login.salt }}" data-owner="{{ me.login.owner }}" data-guest="{{ me.login.guest }}"{% endif %}{% if me.visit_log %} data-log="{{ me.visit_log }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

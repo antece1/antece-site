@@ -1,6 +1,6 @@
 <!doctype html>
 {% assign me = site.data.taiweian %}
-<html lang="{{ page.lang | default: 'en' }}"{% if me.login %} class="gate" data-login="{{ me.login }}"{% endif %}>
+<html lang="{{ page.lang | default: 'en' }}"{% if me.login %} class="gate" data-salt="{{ me.login.salt }}" data-owner="{{ me.login.owner }}" data-guest="{{ me.login.guest }}"{% endif %}{% if me.visit_log %} data-log="{{ me.visit_log }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,8 @@
 <meta name="description" content="{{ page.description | default: me.bio | escape }}">
 <meta property="og:title" content="{{ page.title | default: me.name | escape }}">
 <meta property="og:description" content="{{ page.description | default: me.bio | escape }}">
-<link rel="icon" href="/taiweian/favicon.svg" type="image/svg+xml">
+{% if page.noindex %}<meta name="robots" content="noindex">
+{% endif %}<link rel="icon" href="/taiweian/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/taiweian/style.css">
 <link rel="stylesheet" href="/taiweian/gate.css">
 <script src="/taiweian/gate.js" onerror="document.documentElement.classList.add('gate-failed')"></script>

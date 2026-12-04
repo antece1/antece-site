@@ -43,15 +43,42 @@ To hide a post again, delete its file, or add `published: false` under the title
 Edit `_data/taiweian.yml` (at the top of the repo): `name`, `full_name`, `bio`, and the
 links shown at the top right of the homepage. Each link has only a `title` and a `url`.
 
-## The login password
+## The login passwords and the visit records
 
 Every page under `www.antece.com/taiweian/` (the flowchart and the blog) asks for a password first.
-It is remembered until the browser tab is closed. To change it: open `taiweian/_locktool.html` on your
-computer, type the new password under **Login password**, press **Make**, and paste the line over the
-`login:` line in `_data/taiweian.yml`. To take the login away, delete that line.
+There are two: your own (owner) and the one you give to others (guest). A password is remembered
+until the browser tab is closed. A browser that logs in with your own password is marked as yours:
+nothing it does is recorded from then on, and the rows it left before (the login page) are deleted
+from the sheet. So give others only the guest password, and do not type your own on someone else's
+phone or computer: that browser would stop being recorded too (until its site data is cleared).
 
-Keep in mind: it keeps casual visitors out, but it does not encrypt anything. The text is still in the
-page source, the pictures open by their own address, and this repository is public.
+To change the passwords: open `taiweian/_locktool.html` on your computer, type both under
+**Login passwords**, press **Make**, and paste the four lines over the `login:` lines in
+`_data/taiweian.yml`. To take the login away, delete those lines.
+
+Visits by everyone else are recorded in the Google Sheet "taiweian 访问记录 · Visits" in your Google
+Drive: when someone sees the login page, types a wrong password, logs in, opens a page, or opens a
+node. Each row has the time, a random number for the browser (the same browser keeps the same number),
+the page, where they came from, language, time zone, screen size and browser. Names and the
+passwords people type are not recorded. The login page tells visitors that visits are recorded.
+Without the login lines nothing is recorded, as there is then no login page to say so.
+
+To read the records: open `www.antece.com/taiweian/visits/` (log in first), and type the viewer key
+once. The key is `KEY` in the Apps Script of that sheet (Extensions → Apps Script). The sheet itself
+has the same rows. `visit_log:` in `_data/taiweian.yml` is the address the pages send to; leave it
+empty to stop recording.
+
+Setting up the records (once, already done if `visit_log:` has an address): open the sheet,
+Extensions → Apps Script, paste the code you were given (Code.gs) over what is there and save. Then
+Deploy → New deployment → type Web app, Execute as: Me, Who has access: Anyone (not "Anyone with a
+Google account", or the pages cannot send), Deploy, and allow it. Put the web app address, the one
+ending in `/exec`, in `visit_log:`. After changing the code later (for example a new `KEY`):
+Deploy → Manage deployments → Edit → Version: New version → Deploy, so the address keeps working
+with the new code.
+
+Keep in mind: the login keeps casual visitors out, but it does not encrypt anything. The text is still
+in the page source, the pictures open by their own address, and this repository is public. Anyone who
+looks at the page source can also send made-up rows to the records.
 
 ## Change the flowchart (the homepage)
 

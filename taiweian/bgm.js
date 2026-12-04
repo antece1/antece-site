@@ -8,6 +8,7 @@
 
   var btn = document.getElementById('bgmToggle');
   if (!btn) return;
+  if (document.documentElement.classList.contains('gate')) return;  // the login page is showing (gate.js); the page reloads after login
   var STORE = 'taiweian-bgm';
   var VOLUME = 0.5;           // the music file
   var SYNTH_VOLUME = 0.16;    // the ambient music

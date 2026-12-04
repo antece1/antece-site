@@ -8,9 +8,17 @@ full_name: "Michael An / Taiwei An"
 initials: "TA"
 bio: "Michael An / Taiwei An: research, coursework and projects, from battery materials at UC Irvine to physics labs at UC Berkeley."
 
-# The login password for everything under /taiweian/, as a salt and a hash made with
-# taiweian/_locktool.html. Delete the line to take the login away.
-login: "LScg7N2vEbrUQPb6z0qrDw==.QUSH4G+45dqOKGvwjhZUQCLniKk1qCoojs56tP2y524="
+# The login for everything under /taiweian/: two passwords, kept as hashes made with
+# taiweian/_locktool.html (see taiweian/_HOW-TO.md). owner is yours: a browser that logs in with it
+# is never recorded. guest is the one you give to others. Delete these four lines to take the login away.
+login:
+  salt: "LScg7N2vEbrUQPb6z0qrDw=="
+  owner: "i16uU09GxuOsqFVTNlxbdy4qhwKIXphiffpi/DR3phw="
+  guest: "f7COQeeqibAC3GlHN8iBEy0Ks7lAbDpeUcjhrOy88nI="
+
+# Where visits are recorded: the web address of the Apps Script of the Google Sheet
+# "taiweian 访问记录 · Visits". Leave it empty to record nothing.
+visit_log: "https://script.google.com/macros/s/AKfycbx80LZeHbpQ6RfhndYO6LVeftNfockC7U4amNf-jhGPBVJHGRfRjz4P4vpzjhsUFwLJ/exec"
 
 # Background music (the ♪ button at the bottom right). Leave it out to play soft ambient
 # music made in the browser; or upload an .mp3 to taiweian/audio/ and write its address, e.g.

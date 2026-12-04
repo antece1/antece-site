@@ -33,15 +33,18 @@
     else for (var i = 0; i < a.length; i++) a[i] = Math.random() * 256;
     return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
   }
-  // a random number for this browser (visitor) and for this tab (visit); kept here too, for when storage is blocked
+  // a random number for this browser (visitor) and for this tab (visit). Read from storage each
+  // time, so a number the privacy page dropped is not used again; kept here only for when storage
+  // is blocked
   var ids = {};
   function idIn(store, k) {
-    if (!ids[k]) {
-      var v = get(store, k);
-      if (!/^[0-9a-f]{10}$/.test(v || '')) { v = newId(); put(store, k, v); }
-      ids[k] = v;
+    var v = get(store, k);
+    if (!/^[0-9a-f]{10}$/.test(v || '')) {
+      v = newId();
+      if (!put(store, k, v) && ids[k]) v = ids[k];
     }
-    return ids[k];
+    ids[k] = v;
+    return v;
   }
   // without the visitor's cookies where the browser can; sendBeacon otherwise
   function send(note) {
@@ -153,8 +156,9 @@
         '<div class="gate-row"><input id="gateInput" type="password" autocomplete="current-password" placeholder="密码 · Password">' +
         '<button type="submit">进入 · Enter</button></div>' +
         '<p class="gate-msg" role="status" aria-live="polite"></p>' +
-        (RECORDING ? '<p class="gate-note">本站会记录访问，不用 Cookie。 · This site records visits, without cookies.</p>' : '') +
-        '<p class="gate-links"><a href="/taiweian/privacy/">隐私 · Privacy</a></p>' +
+        (RECORDING ? '<p class="gate-note">本站会记录访问，只有站长本人能看；浏览器里会存一个随机编号（不是 Cookie）。 · ' +
+          'Visits are recorded for the site owner only, with a random number kept in this browser (not a cookie).</p>' : '') +
+        '<p class="gate-links"><a href="/taiweian/privacy/">隐私和你的选择 · Privacy &amp; your choices</a></p>' +
       '</form>';
     document.body.insertBefore(gate, document.body.firstChild);
     var form = gate.firstChild, input = form.querySelector('input'), btn = form.querySelector('button'), msg = form.querySelector('.gate-msg');

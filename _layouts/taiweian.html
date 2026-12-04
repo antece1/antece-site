@@ -9,7 +9,8 @@
 <meta name="description" content="{{ page.description | default: me.bio | escape }}">
 <meta property="og:title" content="{{ page.title | default: me.name | escape }}">
 <meta property="og:description" content="{{ page.description | default: me.bio | escape }}">
-{% if page.noindex %}<meta name="robots" content="noindex">
+{% if page.public == true %}<meta name="referrer" content="no-referrer">
+{% endif %}{% if page.noindex %}<meta name="robots" content="noindex">
 {% endif %}<link rel="icon" href="/taiweian/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/taiweian/style.css">
 {% if page.public != true %}<link rel="stylesheet" href="/taiweian/gate.css">

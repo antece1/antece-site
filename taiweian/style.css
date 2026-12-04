@@ -135,6 +135,9 @@ html:not(.zh) .lang-zh, html.zh .lang-en { display: none; }
 .p-choice { margin: 18px 0 22px; padding: 18px 20px; background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 10px; box-shadow: var(--shadow); }
 .p-choice.is-off { border-left-color: var(--muted); }
 .p-state { font-size: 16px; font-weight: 600; }
+.p-num { margin-top: 2px; color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.p-num:empty { display: none; }
+.p-choice button:disabled { opacity: .6; cursor: progress; }
 .p-choice button {
   margin-top: 12px; padding: 10px 16px; border: 1px solid var(--brand); border-radius: 8px; cursor: pointer;
   background: var(--brand); color: #fff; font: inherit; font-size: 14.5px; font-weight: 600;

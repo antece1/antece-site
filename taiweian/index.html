@@ -32,7 +32,7 @@ layout: taiweian-flow
 <header class="hud-me">
   <a class="hud-name" href="/taiweian/">{{ me.full_name }}</a>
   <nav class="hud-links" aria-label="Links">
-    {% for l in me.links %}<a href="{{ l.url }}"{% if l.url contains 'http' %} target="_blank" rel="noopener"{% endif %}>{{ l.title }}{% if l.url contains 'http' %} ↗{% endif %}</a>{% endfor %}
+    {% for l in me.links %}<a href="{{ l.url }}"{% if l.url contains 'http' %} target="_blank" rel="noopener"{% endif %}>{{ l.title }}{% if l.url contains 'http' %} ↗{% endif %}</a>{% endfor %}<a href="/taiweian/privacy/">隐私 · Privacy</a>
   </nav>
 </header>
 

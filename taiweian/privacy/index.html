@@ -27,42 +27,45 @@ public: true
 
     <h2>不记录什么 · What is not recorded</h2>
     <ul>
-      <li>你输入的密码内容、名字、邮箱。网站不会问这些。 · What you type as a password, your name or email. The site never asks for them.</li>
-      <li>IP 地址：网站的记录里没有。不过网站放在 GitHub Pages 上，GitHub 会为安全记录访客的 IP 地址，见 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隐私声明</a>。<br>
-        IP addresses: they are not in the site's records. The site is hosted on GitHub Pages, though, and GitHub logs visitors' IP addresses for security; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</li>
+      <li>你输入的密码内容。网站也不会问你的名字或邮箱。 · What you type as a password. The site never asks for your name or email either.</li>
+      <li>IP 地址：网站的记录里没有。不过网站放在 GitHub Pages 上，GitHub 会为安全记录访客的 IP 地址（见 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隐私声明</a>）；每条记录也是从你的浏览器直接发给 Google（script.google.com）的，所以 Google 收到时也会看到你的 IP 地址。<br>
+        IP addresses: they are not in the site's records. But the site is hosted on GitHub Pages, and GitHub logs visitors' IP addresses for security (see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>); and each record is sent from your browser straight to Google (script.google.com), so Google also sees your IP address when it receives it.</li>
       <li>不用 Cookie，没有广告，也没有第三方统计工具。 · No cookies, no ads and no third-party analytics.</li>
     </ul>
 
     <h2>保存在你浏览器里的 · Kept in your browser</h2>
-    <p>网站用浏览器的本地存储（不是 Cookie）保存：上面那个随机编号、你看过哪些条目（用来显示"已探索"）、你选的视图和背景音乐开关。登录和已解锁的加密条目只保存到关闭标签页。清除这个网站的数据就会全部删掉。<br>
-      The site uses the browser's local storage (not cookies) for: the random number above, which nodes you have opened (for the "explored" count), and the view and music settings you chose. The login and the locked nodes you opened last only until you close the tab. Clearing this site's data in your browser removes all of it.</p>
+    <p>网站用浏览器的本地存储（不是 Cookie）保存：上面那个浏览器的随机编号、你在这一页做的选择（记录或不记录）、你看过哪些条目（用来显示"已探索"）、你选的视图、博客语言和背景音乐开关。登录、已解锁的加密条目、标签页的随机编号和几个开关只保存到关闭标签页。清除这个网站的数据就会全部删掉。<br>
+      The site uses the browser's local storage (not cookies) for: the browser's random number above, your choice on this page (record or not), which nodes you have opened (for the "explored" count), and the view, blog language and music settings you chose. The login, the locked nodes you opened, the tab's random number and a few on/off flags last only until you close the tab. Clearing this site's data in your browser removes all of it.</p>
 
     <h2>存在哪里，谁能看 · Where the records go, and who sees them</h2>
     <p>记录存在我自己的 Google 表格里，通过 Google Apps Script 写入，只有我能看。Google 按 <a href="https://policies.google.com/privacy">Google 隐私权政策</a> 处理这些数据。记录不会出售或分享给别人，也不用于广告。<br>
       The records go to a Google Sheet in my own Google account, written by Google Apps Script, and only I can read them. Google handles this data under the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. The records are not sold or shared with anyone, and are not used for ads.</p>
 
+    <p>Google 和 GitHub 可能在美国或其他国家处理这些数据。 · Google and GitHub may process this data in the United States or other countries.</p>
+
     <h2>为什么记录 · Why</h2>
-    <p>为了知道有多少人来看、大概从哪里来（看语言和时区），以及大家看了哪些内容。<br>
-      To know how many people visit, roughly where from (by language and time zone), and what they look at.</p>
+    <p>为了知道有多少人来看、大概从哪里来（看语言和时区）、大家看了哪些内容，以及有没有人反复输错密码。<br>
+      To know how many people visit, roughly where from (by language and time zone), what they look at, and whether someone keeps typing wrong passwords.</p>
 
     <h2>保留多久 · How long</h2>
     <p>记录一直保留，直到我删除。 · The records are kept until I delete them.</p>
 
     <h2>你的选择 · Your choices</h2>
   </div>
-  <section id="pChoice" class="p-choice">
+  <section id="pChoice" class="p-choice" data-recording="{% if me.login and me.visit_log %}1{% endif %}">
     <p class="p-state">需要 JavaScript 才能在这里设置。 · This setting needs JavaScript.</p>
+    <p class="p-num"></p>
     <button type="button" hidden></button>
     <p class="p-msg" role="status" aria-live="polite"></p>
   </section>
   <div class="prose">
     <ul>
-      <li>关掉记录后，这个浏览器的旧记录会被删除，以后也不再记录。清除这个网站的数据后需要重新关掉。<br>
-        After you turn recording off, this browser's earlier records are deleted and nothing more is recorded. If you clear this site's data, turn it off again.</li>
+      <li>关掉记录后，这个浏览器以后不再被记录，之前的记录也会删除（如果一时删不掉，下次打开这一页会再试）。清除这个网站的数据后需要重新关掉。<br>
+        After you turn recording off, this browser is not recorded any more and its earlier records are deleted (if that fails, this page tries again the next time you open it). If you clear this site's data, turn it off again.</li>
       <li>也可以在浏览器或插件里屏蔽 script.google.com，或者使用无痕窗口（每次都是新的编号）。<br>
         You can also block script.google.com in your browser or an extension, or use a private window (a new number every time).</li>
-      <li>想查看或删除关于你的记录，可以通过 {% for l in me.links %}{% if l.title == "LinkedIn" %}<a href="{{ l.url }}">LinkedIn</a>{% endif %}{% endfor %} 联系我。<br>
-        To see or delete records about you, contact me on {% for l in me.links %}{% if l.title == "LinkedIn" %}<a href="{{ l.url }}">LinkedIn</a>{% endif %}{% endfor %}.</li>
+      <li>想查看、删除关于你的记录，或者反对记录，可以通过 {% for l in me.links %}{% if l.title == "LinkedIn" %}<a href="{{ l.url }}">LinkedIn</a>{% endif %}{% endfor %} 联系我，并告诉我上面显示的浏览器编号。如果你在欧盟或英国，也可以向当地的数据保护机构投诉。<br>
+        To see or delete records about you, or to object to them, contact me on {% for l in me.links %}{% if l.title == "LinkedIn" %}<a href="{{ l.url }}">LinkedIn</a>{% endif %}{% endfor %} with the browser number shown above. If you are in the EU or UK, you can also complain to your data protection authority.</li>
     </ul>
   </div>
   <p class="more"><a href="/taiweian/">← 返回 · Back</a></p>

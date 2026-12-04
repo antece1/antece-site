@@ -120,6 +120,16 @@ a { color: var(--brand); }
 .prose table { border-collapse: collapse; width: 100%; font-size: 15px; }
 .prose th, .prose td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
 
+/* 双语文章：默认显示英文，<html class="zh"> 时显示中文 */
+html:not(.zh) .lang-zh, html.zh .lang-en { display: none; }
+.prose .lang > * + * { margin-top: 1.1em; }
+.lang-switch { margin-left: auto; display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.lang-switch button {
+  font: inherit; font-size: 13px; padding: 2px 12px; border: 0; background: none; color: var(--muted); cursor: pointer;
+}
+.lang-switch button:hover { color: var(--brand); }
+.lang-switch button[aria-pressed="true"] { background: var(--soft); color: var(--brand); font-weight: 600; }
+
 .more { margin-top: 48px; font-size: 15px; }
 .more a { font-weight: 600; text-decoration: none; }
 

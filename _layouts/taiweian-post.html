@@ -1,12 +1,23 @@
 ---
 layout: taiweian
 ---
-<main class="page read">
-  <nav class="crumbs"><a href="/taiweian/">{{ site.data.taiweian.name }}</a><span>/</span><a href="/taiweian/blog/">Blog</a></nav>
+{% if page.title_zh %}<script>
+// 双语文章：默认英文；?lang=zh 或上次的选择会切到中文
+(function () {
+  var q = new URLSearchParams(location.search).get('lang'), s = null;
+  try { s = localStorage.getItem('taiweian-lang'); } catch (e) {}
+  var zh = (q || s) === 'zh';
+  document.documentElement.classList.toggle('zh', zh);
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+})();
+</script>
+{% endif %}<main class="page read">
+  <nav class="crumbs"><a href="/taiweian/">{{ site.data.taiweian.name }}</a><span>/</span><a href="/taiweian/blog/">Blog</a>{% if page.title_zh %}
+    <span class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="zh" lang="zh-CN">中文</button></span>{% endif %}</nav>
   <article>
     <header class="post-head">
       <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%B %-d, %Y" }}</time>
-      <h1>{{ page.title }}</h1>
+      {% if page.title_zh %}<h1 class="lang-en">{{ page.title }}</h1><h1 class="lang-zh" lang="zh-CN">{{ page.title_zh }}</h1>{% else %}<h1>{{ page.title }}</h1>{% endif %}
     </header>
     <div class="prose">
 {{ content }}
@@ -14,3 +25,26 @@ layout: taiweian
   </article>
   <p class="more"><a href="/taiweian/blog/">← All posts</a></p>
 </main>
+{% if page.title_zh %}<script>
+(function () {
+  var root = document.documentElement, btns = document.querySelectorAll('.lang-switch button');
+  var titles = { en: {{ page.title | append: ' · ' | append: site.data.taiweian.name | jsonify }}, zh: {{ page.title_zh | append: ' · ' | append: site.data.taiweian.name | jsonify }} };
+  function show(lang) {
+    root.classList.toggle('zh', lang === 'zh');
+    root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = titles[lang];
+    btns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === lang); });
+  }
+  show(root.classList.contains('zh') ? 'zh' : 'en');
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      show(b.dataset.lang);
+      try { localStorage.setItem('taiweian-lang', b.dataset.lang); } catch (e) {}
+      var u = new URL(location.href);
+      if (b.dataset.lang === 'zh') u.searchParams.set('lang', 'zh'); else u.searchParams.delete('lang');
+      history.replaceState(null, '', u);
+    });
+  });
+})();
+</script>
+{% endif %}

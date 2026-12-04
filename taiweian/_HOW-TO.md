@@ -12,14 +12,21 @@ Your blog: https://www.antece.com/taiweian/blog/
 3. Name it `YEAR-MONTH-DAY-short-title.md`, for example `2026-12-05-my-first-pcb.md`.
    Use English letters, numbers and dashes in the file name. It becomes the web address:
    `www.antece.com/taiweian/blog/my-first-pcb/`
-4. Paste this at the top, then write your post below it:
+4. Paste this at the top, then write the post twice: English in the first block, Chinese in the second.
+   Every post is in both languages, with English shown first. The EN / 中文 buttons at the top right
+   of the post appear on their own when the post has a `title_zh` line.
 
    ```
    ---
    title: "My first PCB"
+   title_zh: "我的第一块 PCB"
+   description: "One line about the post. It is the preview on the blog list."
+   description_zh: "一句话介绍这篇文章。"
    ---
 
-   Your first paragraph. It is also the preview on the blog list.
+   <div class="lang lang-en" lang="en" markdown="1">
+
+   Your first paragraph.
 
    ## A heading
 
@@ -27,11 +34,27 @@ Your blog: https://www.antece.com/taiweian/blog/
 
    - a list item
    - another item
+
+   </div>
+
+   <div class="lang lang-zh" lang="zh-CN" markdown="1">
+
+   第一段。
+
+   ## 小标题
+
+   更多内容。
+
+   </div>
    ```
+
+   Keep the empty lines around the `<div>` lines, or the text inside is not formatted.
+   Pictures can be used in both blocks with the same path.
 
 5. Click **Commit changes**. The post is live in about 1 to 2 minutes.
 
-Writing in Chinese? Add `lang: zh-CN` under the title line.
+A visitor's language choice is remembered for all posts. To link to the Chinese version, add
+`?lang=zh` to the address, for example `www.antece.com/taiweian/blog/my-first-pcb/?lang=zh`.
 
 Pictures: upload them into the `taiweian/img/` folder, then write
 `![what the picture shows](/taiweian/img/photo.jpg)` in your post.

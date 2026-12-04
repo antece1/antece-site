@@ -47,6 +47,9 @@ html.gate body > #gate {
 .gate-row button:disabled { opacity: .65; cursor: progress; }
 .gate-msg { margin: 10px 0 0; min-height: 1.5em; font-size: 13.5px; line-height: 1.5; color: #3d4650; }
 .gate-note { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: #3d4650; }
+.gate-links { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid rgba(30, 37, 45, .14); font-size: 12.5px; line-height: 1.5; }
+.gate-links a { color: #114f9b; text-underline-offset: 2px; }
+.gate-links a:hover { color: #1a6fd1; }
 .gate-box.is-wrong .gate-msg { color: #9d1c20; font-weight: 600; }
 .gate-box.is-wrong .gate-row { animation: gate-shake .35s ease; }
 @keyframes gate-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }

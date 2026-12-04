@@ -130,6 +130,20 @@ html:not(.zh) .lang-zh, html.zh .lang-en { display: none; }
 .lang-switch button:hover { color: var(--brand); }
 .lang-switch button[aria-pressed="true"] { background: var(--soft); color: var(--brand); font-weight: 600; }
 
+/* ---------- Privacy page ---------- */
+.p-updated { margin: 8px 0 28px; color: var(--muted); font-size: 14px; }
+.p-choice { margin: 18px 0 22px; padding: 18px 20px; background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 10px; box-shadow: var(--shadow); }
+.p-choice.is-off { border-left-color: var(--muted); }
+.p-state { font-size: 16px; font-weight: 600; }
+.p-choice button {
+  margin-top: 12px; padding: 10px 16px; border: 1px solid var(--brand); border-radius: 8px; cursor: pointer;
+  background: var(--brand); color: #fff; font: inherit; font-size: 14.5px; font-weight: 600;
+}
+.p-choice.is-off button { background: transparent; color: var(--brand); }
+.p-choice button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.p-choice button[hidden] { display: none; }
+.p-msg { margin-top: 8px; min-height: 1.4em; color: var(--muted); font-size: 14px; }
+
 .more { margin-top: 48px; font-size: 15px; }
 .more a { font-weight: 600; text-decoration: none; }
 

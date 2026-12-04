@@ -4,13 +4,15 @@
    hashes, from `login:` in _data/taiweian.yml. The owner's password marks this browser as the
    owner's: nothing it does is recorded, and the rows it left before logging in are deleted.
    With data-log (`visit_log:`), everyone else's visits are sent to that address (see _HOW-TO.md);
-   only while there is a login page, which tells visitors so. This keeps casual visitors out; it
-   does not encrypt the page. */
+   only while there is a login page, which tells visitors so and links to the privacy page, where a
+   browser can be taken out of the records (privacy.js). This keeps casual visitors out; it does
+   not encrypt the page. */
 (function () {
   'use strict';
   var root = document.documentElement, ROUNDS = 600000, MAX_NOTES = 300;
   var LOGIN = 'taiweian-login', OWNER = 'taiweian-owner', VISITOR = 'taiweian-visitor',
-    VISIT = 'taiweian-visit', SAW_GATE = 'taiweian-gate-seen', SENT_FROM = 'taiweian-from-sent';
+    VISIT = 'taiweian-visit', SAW_GATE = 'taiweian-gate-seen', SENT_FROM = 'taiweian-from-sent',
+    NO_RECORD = 'taiweian-no-record';  // set on the privacy page (privacy.js): this browser is not recorded
   function attr(n) { return root.getAttribute(n) || ''; }
   var cfg = { salt: attr('data-salt'), owner: attr('data-owner'), guest: attr('data-guest'), log: attr('data-log') };
   function get(store, k) { try { return window[store].getItem(k); } catch (e) { return null; } }
@@ -24,6 +26,7 @@
     return !v ? '' : cfg.owner && v === cfg.owner ? 'owner' : cfg.guest && v === cfg.guest ? 'guest' : '';
   }
   function isOwner() { return get('localStorage', OWNER) === '1' || role() === 'owner'; }
+  function optedOut() { return get('localStorage', NO_RECORD) === '1'; }
   function newId() {
     var a = new Uint8Array(5);
     if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
@@ -53,7 +56,7 @@
   }
   var notes = 0;
   function record(e, hash) {
-    if (!RECORDING || isOwner() || notes >= MAX_NOTES) return;
+    if (!RECORDING || isOwner() || optedOut() || notes >= MAX_NOTES) return;
     notes++;
     var first = !get('sessionStorage', SENT_FROM);
     if (first) put('sessionStorage', SENT_FROM, '1');
@@ -150,9 +153,8 @@
         '<div class="gate-row"><input id="gateInput" type="password" autocomplete="current-password" placeholder="密码 · Password">' +
         '<button type="submit">进入 · Enter</button></div>' +
         '<p class="gate-msg" role="status" aria-live="polite"></p>' +
-        (RECORDING ? '<p class="gate-note">本站会记录访问：时间、设备和屏幕、语言和时区、从哪里来、看了哪些页面、输错密码的次数（不记录输入的内容），' +
-          '以及这个浏览器的一个随机编号。 · Visits are recorded: time, device and screen, language and time zone, where you came from, ' +
-          'the pages you view, wrong password tries (not what was typed), and a random number for this browser.</p>' : '') +
+        (RECORDING ? '<p class="gate-note">本站会记录访问，不用 Cookie。 · This site records visits, without cookies.</p>' : '') +
+        '<p class="gate-links"><a href="/taiweian/privacy/">隐私 · Privacy</a></p>' +
       '</form>';
     document.body.insertBefore(gate, document.body.firstChild);
     var form = gate.firstChild, input = form.querySelector('input'), btn = form.querySelector('button'), msg = form.querySelector('.gate-msg');

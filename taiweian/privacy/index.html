@@ -1,0 +1,70 @@
+---
+layout: taiweian
+title: "隐私 · Privacy"
+description: "What www.antece.com/taiweian/ records about visits, where it is kept, and how to turn it off."
+public: true
+---
+{% assign me = site.data.taiweian %}
+<main class="page read">
+  <nav class="crumbs"><a href="/taiweian/">{{ me.name }}</a><span>/</span><span>Privacy</span></nav>
+  <h1 class="page-title">隐私 · Privacy</h1>
+  <p class="p-updated">更新 · Updated: December 4, 2026</p>
+  <div class="prose">
+    <p>这是 {{ me.full_name }} 的个人网站（www.antece.com/taiweian/ 下的所有页面）。这一页说明网站记录什么、存在哪里，以及你可以怎么关掉。<br>
+      This is the personal site of {{ me.full_name }} (every page under www.antece.com/taiweian/). This page says what it records, where it is kept, and how you can turn it off.</p>
+
+    <h2>记录什么 · What is recorded</h2>
+    <p>看到登录页、输错密码、登录、打开页面、打开流程图条目时，网站会记下一行：<br>
+      When you see the login page, type a wrong password, log in, open a page or open a node of the flowchart, the site writes one row:</p>
+    <ul>
+      <li>时间 · the time</li>
+      <li>打开的页面和条目 · the page and node you opened</li>
+      <li>从哪里来（来源网页，每个标签页只记一次） · the page you came from (once per browser tab)</li>
+      <li>浏览器和设备类型（浏览器的 user agent）、屏幕尺寸 · your browser and device type (the browser's user agent) and screen size</li>
+      <li>语言和时区 · language and time zone</li>
+      <li>一个随机编号，代表这个浏览器；另一个代表这个标签页 · a random number for this browser, and one for this browser tab</li>
+    </ul>
+
+    <h2>不记录什么 · What is not recorded</h2>
+    <ul>
+      <li>你输入的密码内容、名字、邮箱。网站不会问这些。 · What you type as a password, your name or email. The site never asks for them.</li>
+      <li>IP 地址：网站的记录里没有。不过网站放在 GitHub Pages 上，GitHub 会为安全记录访客的 IP 地址，见 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隐私声明</a>。<br>
+        IP addresses: they are not in the site's records. The site is hosted on GitHub Pages, though, and GitHub logs visitors' IP addresses for security; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</li>
+      <li>不用 Cookie，没有广告，也没有第三方统计工具。 · No cookies, no ads and no third-party analytics.</li>
+    </ul>
+
+    <h2>保存在你浏览器里的 · Kept in your browser</h2>
+    <p>网站用浏览器的本地存储（不是 Cookie）保存：上面那个随机编号、你看过哪些条目（用来显示"已探索"）、你选的视图和背景音乐开关。登录和已解锁的加密条目只保存到关闭标签页。清除这个网站的数据就会全部删掉。<br>
+      The site uses the browser's local storage (not cookies) for: the random number above, which nodes you have opened (for the "explored" count), and the view and music settings you chose. The login and the locked nodes you opened last only until you close the tab. Clearing this site's data in your browser removes all of it.</p>
+
+    <h2>存在哪里，谁能看 · Where the records go, and who sees them</h2>
+    <p>记录存在我自己的 Google 表格里，通过 Google Apps Script 写入，只有我能看。Google 按 <a href="https://policies.google.com/privacy">Google 隐私权政策</a> 处理这些数据。记录不会出售或分享给别人，也不用于广告。<br>
+      The records go to a Google Sheet in my own Google account, written by Google Apps Script, and only I can read them. Google handles this data under the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. The records are not sold or shared with anyone, and are not used for ads.</p>
+
+    <h2>为什么记录 · Why</h2>
+    <p>为了知道有多少人来看、大概从哪里来（看语言和时区），以及大家看了哪些内容。<br>
+      To know how many people visit, roughly where from (by language and time zone), and what they look at.</p>
+
+    <h2>保留多久 · How long</h2>
+    <p>记录一直保留，直到我删除。 · The records are kept until I delete them.</p>
+
+    <h2>你的选择 · Your choices</h2>
+  </div>
+  <section id="pChoice" class="p-choice">
+    <p class="p-state">需要 JavaScript 才能在这里设置。 · This setting needs JavaScript.</p>
+    <button type="button" hidden></button>
+    <p class="p-msg" role="status" aria-live="polite"></p>
+  </section>
+  <div class="prose">
+    <ul>
+      <li>关掉记录后，这个浏览器的旧记录会被删除，以后也不再记录。清除这个网站的数据后需要重新关掉。<br>
+        After you turn recording off, this browser's earlier records are deleted and nothing more is recorded. If you clear this site's data, turn it off again.</li>
+      <li>也可以在浏览器或插件里屏蔽 script.google.com，或者使用无痕窗口（每次都是新的编号）。<br>
+        You can also block script.google.com in your browser or an extension, or use a private window (a new number every time).</li>
+      <li>想查看或删除关于你的记录，可以通过 {% for l in me.links %}{% if l.title == "LinkedIn" %}<a href="{{ l.url }}">LinkedIn</a>{% endif %}{% endfor %} 联系我。<br>
+        To see or delete records about you, contact me on {% for l in me.links %}{% if l.title == "LinkedIn" %}<a href="{{ l.url }}">LinkedIn</a>{% endif %}{% endfor %}.</li>
+    </ul>
+  </div>
+  <p class="more"><a href="/taiweian/">← 返回 · Back</a></p>
+</main>
+<script src="/taiweian/privacy.js" defer></script>

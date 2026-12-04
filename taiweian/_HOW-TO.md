@@ -83,8 +83,14 @@ Visits by everyone else are recorded in the Google Sheet "taiweian 访问记录 
 Drive: when someone sees the login page, types a wrong password, logs in, opens a page, or opens a
 node. Each row has the time, a random number for the browser (the same browser keeps the same number),
 the page, where they came from, language, time zone, screen size and browser. Names and the
-passwords people type are not recorded. The login page tells visitors that visits are recorded.
-Without the login lines nothing is recorded, as there is then no login page to say so.
+passwords people type are not recorded. The login page tells visitors in one line that visits are
+recorded, with a link to the privacy page, `www.antece.com/taiweian/privacy/` (the file
+`taiweian/privacy/index.html`). That page opens without a password, is never recorded, and says
+what is recorded and where; change its text there if what the site records changes. On it, a
+visitor can turn recording off for their browser: their earlier rows are deleted and nothing more
+is sent from that browser (until its site data is cleared). A page with `public: true` at the top
+opens without the login. Without the login lines nothing is recorded, as there is then no login
+page to say so.
 
 To read the records: open `www.antece.com/taiweian/visits/` (log in first), and type the viewer key
 once. The key is `KEY` in the Apps Script of that sheet (Extensions → Apps Script). The sheet itself

@@ -1,6 +1,7 @@
 <!doctype html>
 {% assign me = site.data.taiweian %}
-<html lang="{{ page.lang | default: 'en' }}"{% if me.login %} class="gate" data-salt="{{ me.login.salt }}" data-owner="{{ me.login.owner }}" data-guest="{{ me.login.guest }}"{% endif %}{% if me.visit_log %} data-log="{{ me.visit_log }}"{% endif %}>
+{% if me.login and page.public != true %}{% assign gated = true %}{% else %}{% assign gated = false %}{% endif %}
+<html lang="{{ page.lang | default: 'en' }}"{% if gated %} class="gate" data-salt="{{ me.login.salt }}" data-owner="{{ me.login.owner }}" data-guest="{{ me.login.guest }}"{% endif %}{% if me.visit_log %} data-log="{{ me.visit_log }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,15 +12,16 @@
 {% if page.noindex %}<meta name="robots" content="noindex">
 {% endif %}<link rel="icon" href="/taiweian/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/taiweian/style.css">
-<link rel="stylesheet" href="/taiweian/gate.css">
+{% if page.public != true %}<link rel="stylesheet" href="/taiweian/gate.css">
 <script src="/taiweian/gate.js" onerror="document.documentElement.classList.add('gate-failed')"></script>
-</head>
+{% endif %}</head>
 <body>
-{% if me.login %}<noscript><p class="gate-noscript">这个页面需要登录，请打开 JavaScript。 · This page asks for a password and needs JavaScript.</p></noscript>
+{% if gated %}<noscript><p class="gate-noscript">这个页面需要登录，请打开 JavaScript。 · This page asks for a password and needs JavaScript.</p></noscript>
 {% endif %}{{ content }}
 <footer class="foot">
   <span>© {{ site.time | date: "%Y" }} {{ me.name }}</span>
   <span>Personal page on <a href="/">antece.com</a></span>
+  <span><a href="/taiweian/privacy/">隐私 · Privacy</a></span>
 </footer>
 </body>
 </html>
